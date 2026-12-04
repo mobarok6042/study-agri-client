@@ -65,6 +65,8 @@ export default function Hero() {
       <video
         className="absolute inset-0 size-full object-cover"
         src="/bannervid.mp4"
+        poster="/banner-poster.jpg"
+        preload="auto"
         autoPlay
         muted
         loop
