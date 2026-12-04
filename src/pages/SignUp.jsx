@@ -56,7 +56,9 @@ export default function SignUp() {
     if (result?.error) {
       setError(
         `Google sign-up failed: ${result.error.message || "server error"}. ` +
-          "Make sure the server is running (npm run dev in study-agri-server)."
+          (import.meta.env.DEV
+            ? "Make sure the server is running (npm run dev in study-agri-server)."
+            : "Please try again in a moment.")
       );
     }
   }
