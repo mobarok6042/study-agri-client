@@ -1,4 +1,5 @@
 import { useState } from "react";
+import emailjs from "@emailjs/browser";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,8 +13,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID } from "@/lib/emailjs.js";
+import { CONTACT } from "@/lib/contact-info.js";
 
 const initialForm = { name: "", email: "", type: "opinion", message: "" };
+
+const TYPE_LABELS = { opinion: "Opinion / Feedback", complaint: "Complaint" };
 
 function validate(values) {
   const errors = {};
@@ -31,21 +36,51 @@ export default function Contact() {
   const [values, setValues] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setValues((v) => ({ ...v, [name]: value }));
     setSubmitted(false);
+    setSendError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const found = validate(values);
     setErrors(found);
-    if (Object.keys(found).length === 0) {
-      // No backend for messages yet: this only confirms the message on the page.
+    if (Object.keys(found).length > 0) return;
+
+    if (!EMAILJS_PUBLIC_KEY) {
+      setSendError("The contact form is not set up yet. Please try again later.");
+      return;
+    }
+
+    const typeLabel = TYPE_LABELS[values.type];
+    setSending(true);
+    setSendError("");
+    try {
+      // Template variables: subject, from_name, reply_to, message_type, message.
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          subject: `[Study Agri] ${typeLabel} from ${values.name.trim()}`,
+          from_name: values.name.trim(),
+          reply_to: values.email.trim(),
+          message_type: typeLabel,
+          message: values.message.trim(),
+        },
+        { publicKey: EMAILJS_PUBLIC_KEY }
+      );
       setSubmitted(true);
       setValues(initialForm);
+    } catch (err) {
+      console.error("EmailJS send failed:", err);
+      setSendError("Your message could not be sent. Please try again in a moment.");
+    } finally {
+      setSending(false);
     }
   };
 
@@ -62,9 +97,9 @@ export default function Contact() {
             your thoughts? We read every message and use it to improve.
           </p>
           <ul className="mt-6 space-y-3">
-            <li>📧 studyagri@example.com</li>
-            <li>📞 +000 000 0000</li>
-            <li>📍 Your City, Country</li>
+            <li>📧 <a href={`mailto:${CONTACT.email}`} className="hover:underline">{CONTACT.email}</a></li>
+            <li>📞 <a href={`tel:${CONTACT.phone}`} className="hover:underline">{CONTACT.phone}</a></li>
+            <li>📍 {CONTACT.location}</li>
           </ul>
         </div>
 
@@ -113,14 +148,20 @@ export default function Contact() {
                 <FieldError message={errors.message} />
               </div>
 
-              <Button type="submit" size="lg" className="w-full">
-                Send Message
+              <Button type="submit" size="lg" className="w-full" disabled={sending}>
+                {sending ? "Sending..." : "Send Message"}
               </Button>
+
+              {sendError && (
+                <Alert variant="destructive">
+                  <AlertDescription>{sendError}</AlertDescription>
+                </Alert>
+              )}
 
               {submitted && (
                 <Alert>
                   <AlertTitle>Thank you!</AlertTitle>
-                  <AlertDescription>Your message has been received.</AlertDescription>
+                  <AlertDescription>Your message has been sent. We will read it soon.</AlertDescription>
                 </Alert>
               )}
             </form>
