@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client.js";
@@ -16,12 +16,24 @@ const sectionLinks = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { data: session } = authClient.useSession();
+  const navigate = useNavigate();
   const close = () => setOpen(false);
 
+  async function handleSignOut() {
+    close();
+    await authClient.signOut();
+    navigate("/", { replace: true });
+  }
+
   const authLink = session ? (
-    <Link to="/dashboard" className={buttonVariants({ size: "default" })} onClick={close}>
-      Dashboard
-    </Link>
+    <div className="flex items-center gap-2">
+      <Link to="/dashboard" className={buttonVariants({ size: "default" })} onClick={close}>
+        Dashboard
+      </Link>
+      <Button variant="outline" onClick={handleSignOut}>
+        Sign out
+      </Button>
+    </div>
   ) : (
     <Link to="/signin" className={buttonVariants({ variant: "outline" })} onClick={close}>
       Sign in
@@ -29,10 +41,10 @@ export default function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
+    <header className="glass-strong sticky top-0 z-50 rounded-none border-x-0 border-t-0">
       <div className="mx-auto flex h-20 w-[min(1140px,92%)] items-center justify-between">
         <Link to="/" aria-label="Study Agri home" onClick={close}>
-          <img src="/agricon.png" alt="Study Agri logo" className="size-[76px] object-cover" />
+          <img src="/agricon.png" alt="Study Agri logo" className="size-19 object-cover" />
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
@@ -43,7 +55,7 @@ export default function Navbar() {
           ))}
           <a
             href="/#contact"
-            className="rounded-full bg-[#f5b335] px-4 py-2 text-sm font-semibold text-[#0f3d2e] hover:bg-[#f5b335]/85"
+            className="rounded-full bg-[#f5b335] px-4 py-2 text-sm font-semibold text-brand hover:bg-[#f5b335]/85"
           >
             Contact
           </a>
@@ -64,7 +76,7 @@ export default function Navbar() {
 
       <nav
         className={cn(
-          "border-t bg-white px-4 py-4 md:hidden",
+          "glass-strong border-x-0 border-b-0 px-4 py-4 md:hidden",
           open ? "flex flex-col gap-3" : "hidden"
         )}
         aria-label="Mobile navigation"

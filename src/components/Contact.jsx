@@ -54,7 +54,7 @@ export default function Contact() {
       <div className="mx-auto grid w-[min(1140px,92%)] items-start gap-12 lg:grid-cols-[1fr_1.2fr]">
         <div>
           <span className="text-sm font-bold uppercase tracking-widest text-[#36a269]">Contact</span>
-          <h2 className="mt-2 text-3xl font-bold text-[#0f3d2e] md:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold text-brand md:text-4xl">
             Share a Complaint or Opinion
           </h2>
           <p className="mt-4 text-muted-foreground">

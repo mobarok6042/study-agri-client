@@ -47,18 +47,25 @@ export default function SignUp() {
     navigate("/dashboard", { replace: true });
   }
 
-  function handleGoogle() {
-    authClient.signIn.social({
-      provider: "google",
-      callbackURL: `${window.location.origin}/dashboard`,
-    });
+  async function handleGoogle() {
+    setError("");
+    const result = await authClient.signIn
+      .social({ provider: "google", callbackURL: `${window.location.origin}/dashboard` })
+      .catch((err) => ({ error: { message: err.message } }));
+    // On success the browser is redirected to Google, so only failures show here.
+    if (result?.error) {
+      setError(
+        `Google sign-up failed: ${result.error.message || "server error"}. ` +
+          "Make sure the server is running (npm run dev in study-agri-server)."
+      );
+    }
   }
 
   return (
     <section className="mx-auto w-[min(460px,92%)] py-16">
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl text-[#0f3d2e]">Sign-up to register your farm</CardTitle>
+          <CardTitle className="text-2xl text-brand">Sign-up to register your farm</CardTitle>
           <CardDescription>Create your account to open your farm dashboard.</CardDescription>
         </CardHeader>
 

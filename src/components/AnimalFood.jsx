@@ -9,7 +9,7 @@ export default function AnimalFood() {
           <span className="text-sm font-bold uppercase tracking-widest text-[#36a269]">
             Animal Food & Nutrition
           </span>
-          <h2 className="mt-2 text-3xl font-bold text-[#0f3d2e] md:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold text-brand md:text-4xl">
             What Each Animal Needs to Eat
           </h2>
           <p className="mt-3 text-muted-foreground">
@@ -22,7 +22,7 @@ export default function AnimalFood() {
             <Card key={a.name} className="border-t-4 border-t-[#36a269] transition-transform hover:-translate-y-1">
               <CardHeader>
                 <div className="text-4xl" aria-hidden="true">{a.icon}</div>
-                <CardTitle className="text-lg text-[#0f3d2e]">{a.name}</CardTitle>
+                <CardTitle className="text-lg text-brand">{a.name}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-muted-foreground">
                 <p>

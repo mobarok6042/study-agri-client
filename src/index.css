@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, .dark));
 
 @theme inline {
     --font-heading: var(--font-sans);
@@ -49,12 +49,12 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
+    --background: #f1faf5;
+    --foreground: #13281f;
+    --card: #ffffff;
+    --card-foreground: #13281f;
+    --popover: #ffffff;
+    --popover-foreground: #13281f;
     --primary: #1f7a4d;
     --primary-foreground: #ffffff;
     --secondary: #e8f5ee;
@@ -73,58 +73,128 @@
     --chart-4: #0f3d2e;
     --chart-5: #8fc9a6;
     --radius: 0.75rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+
+    /* Glass surfaces and the brand heading colour */
+    --glass: rgba(255, 255, 255, 0.55);
+    --glass-strong: rgba(255, 255, 255, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-shadow: 0 10px 35px rgba(15, 61, 46, 0.12);
+    --brand: #0f3d2e;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: #07140f;
+    --foreground: #e6f4ec;
+    --card: #0d2119;
+    --card-foreground: #e6f4ec;
+    --popover: #0d2119;
+    --popover-foreground: #e6f4ec;
+    --primary: #36a269;
+    --primary-foreground: #04130c;
+    --secondary: #173a2c;
+    --secondary-foreground: #d4eedf;
+    --muted: #14291f;
+    --muted-foreground: #9dbcab;
+    --accent: #173a2c;
+    --accent-foreground: #d4eedf;
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --border: #26473a;
+    --input: #2a5043;
+    --ring: #36a269;
+    --chart-1: #36a269;
+    --chart-2: #8fc9a6;
+    --chart-3: #f5b335;
+    --chart-4: #d4eedf;
+    --chart-5: #1f7a4d;
+
+    --glass: rgba(12, 38, 29, 0.55);
+    --glass-strong: rgba(12, 38, 29, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+    --brand: #8fe0b5;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
     }
-  body {
-    @apply bg-background text-foreground;
-    }
   html {
     @apply font-sans;
     }
+  body {
+    @apply bg-background text-foreground;
+    }
+}
+
+/* Soft colour fields behind the page so the glass surfaces have something to blur. */
+body {
+  background-image:
+    radial-gradient(60rem 40rem at 8% -10%, #c9efd9 0%, transparent 60%),
+    radial-gradient(50rem 36rem at 100% 0%, #fde9b8 0%, transparent 55%),
+    radial-gradient(55rem 40rem at 55% 115%, #b5e3c9 0%, transparent 60%),
+    linear-gradient(160deg, #f1faf5, #e2f3ea);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(60rem 40rem at 8% -10%, #14503a 0%, transparent 60%),
+    radial-gradient(50rem 36rem at 100% 0%, #3d3516 0%, transparent 55%),
+    radial-gradient(55rem 40rem at 55% 115%, #0f3d2e 0%, transparent 60%),
+    linear-gradient(160deg, #06140e, #0a1f17);
+}
+
+/* ---------- Glassmorphism ---------- */
+
+.glass,
+.glass-strong {
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.glass {
+  background: var(--glass);
+}
+.glass-strong {
+  background: var(--glass-strong);
+}
+
+.text-brand {
+  color: var(--brand);
+}
+
+/* ---------- Smooth scrolling and fade effects ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Cards and sections fade and rise in as they scroll into view (see src/lib/reveal.js). */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Long scrolling lists fade out at the bottom edge instead of cutting off abruptly. */
+.fade-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

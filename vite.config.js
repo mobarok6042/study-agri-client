@@ -12,6 +12,10 @@ export default defineConfig({
     },
   },
   server: {
+    // Google only accepts the redirect URI registered for port 5173, so fail
+    // loudly instead of silently moving to 5174 when 5173 is already taken.
+    port: 5173,
+    strictPort: true,
     // Forward auth and API calls to the Express + Better Auth server.
     proxy: {
       "/api": {

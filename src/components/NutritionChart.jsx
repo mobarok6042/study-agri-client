@@ -18,7 +18,7 @@ export default function NutritionChart() {
           <span className="text-sm font-bold uppercase tracking-widest text-[#36a269]">
             Nutrition Value Chart
           </span>
-          <h2 className="mt-2 text-3xl font-bold text-[#0f3d2e] md:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold text-brand md:text-4xl">
             Compare Feed Nutrient Values
           </h2>
           <p className="mt-3 text-muted-foreground">

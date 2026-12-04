@@ -26,6 +26,29 @@ export const animals = [
 ];
 
 // Approximate typical values on a dry-matter basis, for study reference only.
+// Breeds offered on the Add cattle form. The server checks against the same lists.
+export const BREEDS = {
+  cow: [
+    "Sahiwal",
+    "Holstein Friesian (HF)",
+    "Jersey",
+    "Red Sindhi",
+    "Hariana",
+    "Australian Friesian",
+  ],
+  goat: [
+    "Beetal",
+    "Boer",
+    "Sirohi",
+    "Tutapari",
+    "Hariyani",
+    "Jomunapari",
+    "Ramchagol",
+    "Native",
+    "Blackbengal",
+  ],
+};
+
 export const feeds = [
   { name: "Soybean meal", protein: 44, fiber: 6, energy: 13.4, fat: 2, calcium: 0.3, phosphorus: 0.7 },
   { name: "Fish meal", protein: 60, fiber: 1, energy: 13.0, fat: 9, calcium: 5.0, phosphorus: 2.8 },
