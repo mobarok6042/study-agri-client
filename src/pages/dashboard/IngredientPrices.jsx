@@ -174,59 +174,60 @@ export default function IngredientPrices() {
               <p className="text-sm text-muted-foreground">No ingredients yet. Add one on the right.</p>
             ) : (
               <div className="space-y-2">
-                <div className="hidden grid-cols-[minmax(0,1fr)_128px_164px_96px] gap-3 px-4 text-xs font-semibold uppercase text-muted-foreground sm:grid">
-                  <span>Ingredient</span>
-                  <span>Price per kg</span>
-                  <span>Date</span>
-                  <span className="text-right">Save</span>
-                </div>
-                <ul className="space-y-2">
+                <ul className="space-y-3">
                   {ingredients.map((item) => {
                     const edit = edits[item.name];
                     const price = edit?.price ?? String(item.pricePerKg);
                     const date = edit?.date ?? todayIso();
                     const changed = edit !== undefined && edit.price !== String(item.pricePerKg);
                     return (
-                      <li
-                        key={item.name}
-                        className="glass grid gap-3 rounded-xl p-4 sm:grid-cols-[minmax(0,1fr)_128px_164px_96px] sm:items-center"
-                      >
-                        <div className="min-w-0">
-                          <p className="flex flex-wrap items-center gap-2 font-semibold">
-                            <span className="truncate">{item.name}</span>
+                      <li key={item.name} className="glass space-y-3 rounded-xl p-4">
+                        {/* Name on its own line so long names are never cut off. */}
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="min-w-0 wrap-break-word text-base font-semibold">{item.name}</h3>
                             <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium capitalize text-accent-foreground">
                               {item.category ?? "type not set"}
                             </span>
-                          </p>
-                          <p className="text-xs text-muted-foreground">
+                          </div>
+                          <p className="mt-1 text-xs text-muted-foreground">
                             Current {item.pricePerKg} per kg · since {formatDay(item.priceDate)}
                           </p>
                         </div>
-                        <Input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          aria-label={`New price per kg of ${item.name}`}
-                          value={price}
-                          onChange={(e) =>
-                            setEdits((s) => ({ ...s, [item.name]: { price: e.target.value, date } }))
-                          }
-                        />
-                        <Input
-                          type="date"
-                          aria-label={`Date of new price for ${item.name}`}
-                          value={date}
-                          onChange={(e) =>
-                            setEdits((s) => ({ ...s, [item.name]: { price, date: e.target.value } }))
-                          }
-                        />
-                        <Button
-                          className="w-full"
-                          disabled={busy === item.name || !changed}
-                          onClick={() => savePrice(item.name, price, date)}
-                        >
-                          Save
-                        </Button>
+
+                        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+                          <div className="space-y-1">
+                            <span className="text-xs font-medium text-muted-foreground">Price per kg</span>
+                            <Input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              aria-label={`New price per kg of ${item.name}`}
+                              value={price}
+                              onChange={(e) =>
+                                setEdits((s) => ({ ...s, [item.name]: { price: e.target.value, date } }))
+                              }
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-xs font-medium text-muted-foreground">Date</span>
+                            <Input
+                              type="date"
+                              aria-label={`Date of new price for ${item.name}`}
+                              value={date}
+                              onChange={(e) =>
+                                setEdits((s) => ({ ...s, [item.name]: { price, date: e.target.value } }))
+                              }
+                            />
+                          </div>
+                          <Button
+                            className="w-full sm:w-28"
+                            disabled={busy === item.name || !changed}
+                            onClick={() => savePrice(item.name, price, date)}
+                          >
+                            Save
+                          </Button>
+                        </div>
                       </li>
                     );
                   })}
