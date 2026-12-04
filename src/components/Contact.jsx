@@ -61,16 +61,16 @@ export default function Contact() {
     setSending(true);
     setSendError("");
     try {
-      // Template variables: subject, from_name, reply_to, message_type, message.
+      // The "StudyAgri Contact" template uses {{name}}, {{email}} (also its Reply-To) and {{message}}.
+      // The message type has no field of its own there, so it leads the message text.
       await emailjs.send(
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
         {
-          subject: `[Study Agri] ${typeLabel} from ${values.name.trim()}`,
-          from_name: values.name.trim(),
-          reply_to: values.email.trim(),
+          name: values.name.trim(),
+          email: values.email.trim(),
+          message: `[${typeLabel}] ${values.message.trim()}`,
           message_type: typeLabel,
-          message: values.message.trim(),
         },
         { publicKey: EMAILJS_PUBLIC_KEY }
       );
