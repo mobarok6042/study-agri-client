@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -6,23 +7,41 @@ import {
   hasAccountHint,
   SIGN_IN_REQUIRED_MESSAGE,
 } from "@/lib/auth-client.js";
+import { api } from "@/lib/api.js";
 import { cn } from "@/lib/utils";
 
 const bigButton = cn(buttonVariants({ size: "lg" }), "h-14 px-10 text-lg shadow-xl");
+
+// Signed in: "Open Dashboard" if a farm already exists, otherwise "Create Your Dashboard".
+function SignedInAction() {
+  const [hasFarm, setHasFarm] = useState(null); // null while the farm is being checked
+
+  useEffect(() => {
+    let active = true;
+    api("/farm")
+      .then((data) => active && setHasFarm(Boolean(data.farm)))
+      .catch(() => active && setHasFarm(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Render nothing until we know, so the wrong label never flashes.
+  if (hasFarm === null) return null;
+
+  return (
+    <Link to="/dashboard" className={bigButton}>
+      {hasFarm ? "Open Dashboard" : "Create Your Dashboard"}
+    </Link>
+  );
+}
 
 function CallToAction() {
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) return null;
 
-  // Signed in: go straight to the dashboard.
-  if (session) {
-    return (
-      <Link to="/dashboard" className={bigButton}>
-        Create Your Dashboard
-      </Link>
-    );
-  }
+  if (session) return <SignedInAction />;
 
   // Signed up before, but not signed in now: go to sign-in with a notice.
   if (hasAccountHint()) {
