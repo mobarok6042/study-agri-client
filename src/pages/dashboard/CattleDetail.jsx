@@ -68,7 +68,8 @@ export default function CattleDetail() {
   }
   if (!data) return <p className="py-12 text-center text-sm text-muted-foreground">Loading...</p>;
 
-  const { animal, summary, ration, byFood, periods, weights, missingPrices } = data;
+  // periods defaults to [] so an older server response without it still renders.
+  const { animal, summary, ration, byFood, periods = [], weights, missingPrices } = data;
   const isActive = animal.status === "active";
   const label = animal.type === "cow" ? "Cow" : "Goat";
   const sold = animal.status === "sold";
@@ -275,34 +276,37 @@ export default function CattleDetail() {
         </CardHeader>
         <CardContent>
           <div className="fade-scroll max-h-105 overflow-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-225 text-left text-sm">
               <thead className="sticky top-0 border-b bg-card text-xs uppercase text-muted-foreground">
                 <tr>
-                  <th className="py-2 pr-3 font-semibold">Period</th>
+                  <th className="py-2 pr-3 font-semibold">Start date</th>
+                  <th className="py-2 pr-3 font-semibold">End date</th>
                   <th className="py-2 pr-3 font-semibold">Ration</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Days</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Food</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Fodder</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Extra</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Cost</th>
-                  <th className="py-2 text-right font-semibold">Total till date</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Days feeding</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Food cost</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Fodder cost</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Extra cost</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Ration total cost</th>
+                  <th className="py-2 text-right font-semibold">Total cost till date</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 <tr>
-                  <td className="py-2 pr-3">Bought {new Date(animal.buyingDate).toLocaleDateString()}</td>
+                  <td className="py-2 pr-3">{new Date(animal.buyingDate).toLocaleDateString()}</td>
+                  <td className="py-2 pr-3 text-muted-foreground">—</td>
                   <td className="py-2 pr-3 text-muted-foreground">Buying price</td>
                   <td className="py-2 pr-3 text-right">—</td>
                   <td className="py-2 pr-3 text-right">—</td>
                   <td className="py-2 pr-3 text-right">—</td>
                   <td className="py-2 pr-3 text-right">—</td>
-                  <td className="py-2 pr-3 text-right">{tk(summary.buyingPrice)}</td>
+                  <td className="py-2 pr-3 text-right">—</td>
                   <td className="py-2 text-right">{tk(summary.buyingPrice)}</td>
                 </tr>
                 {periods.map((period) => (
                   <tr key={period.from}>
+                    <td className="py-2 pr-3">{dayLabel(period.from)}</td>
                     <td className="py-2 pr-3">
-                      {dayLabel(period.from)} – {period.to === todayISO() ? "today" : dayLabel(period.to)}
+                      {period.to === todayISO() ? `${dayLabel(period.to)} (today)` : dayLabel(period.to)}
                     </td>
                     <td className="py-2 pr-3 text-muted-foreground">
                       {period.ration.length > 0 ? period.ration.map((item) => item.name).join(", ") : "No ration"}
@@ -318,7 +322,7 @@ export default function CattleDetail() {
               </tbody>
               <tfoot>
                 <tr className="border-t font-semibold">
-                  <td className="py-3 pr-3" colSpan={7}>
+                  <td className="py-3 pr-3" colSpan={8}>
                     Total cost till date
                   </td>
                   <td className="py-3 text-right text-brand">{tk(summary.totalCost)}</td>
