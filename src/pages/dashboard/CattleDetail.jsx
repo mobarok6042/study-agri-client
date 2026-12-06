@@ -117,14 +117,14 @@ export default function CattleDetail() {
             <StatTile label="Food cost to date" value={tk(summary.foodCost)} />
             <StatTile label="Fodder cost to date" value={tk(summary.fodderCost)} />
             <StatTile label="Extra cost to date" value={tk(summary.extraCost)} />
-            <StatTile label="Buying price (not in total)" value={tk(summary.buyingPrice)} />
+            <StatTile label="Buying price" value={tk(summary.buyingPrice)} />
             <StatTile label="Food kg per day" value={`${amount(summary.feedKgPerDay)} kg`} />
             <StatTile label="Total cost" value={tk(summary.totalCost)} strong />
           </div>
           <p className="text-xs text-muted-foreground">
-            Total cost = food cost to date + extra cost to date (Tk {summary.extraPerDay} for every day on feed) + fodder
-            cost to date. The buying price is not included. Each day uses that day's weight, ration and ingredient
-            prices. A change applies from the day it is made.
+            Total cost = buying price + food cost to date + fodder cost to date + extra cost to date (Tk{" "}
+            {summary.extraPerDay} for every day on feed). Each day uses that day's weight, ration and ingredient prices.
+            A change applies from the day it is made.
           </p>
         </CardContent>
       </Card>
