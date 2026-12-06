@@ -18,6 +18,26 @@ const menu = [
   { path: "concentrate", label: "Make concentrated meal", icon: FlaskConical },
 ];
 
+// Live date and time for the dashboard banner. Its own component, so only it re-renders each tick.
+function DateTimeBanner() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <time
+      dateTime={now.toISOString()}
+      className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-foreground tabular-nums"
+    >
+      {now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+      {" · "}
+      {now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
+    </time>
+  );
+}
+
 export default function DashboardLayout() {
   const { data: session, isPending } = authClient.useSession();
   const [searchParams] = useSearchParams();
@@ -97,7 +117,10 @@ export default function DashboardLayout() {
 
       <div className="min-w-0 space-y-6">
         <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-xl p-3">
-          <span className="px-2 text-sm font-medium text-muted-foreground">Showing</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <DateTimeBanner />
+            <span className="px-2 text-sm font-medium text-muted-foreground">Showing</span>
+          </div>
           <div className="flex gap-2" role="group" aria-label="Choose animal type">
             <Button
               variant={type === "cow" ? "default" : "outline"}

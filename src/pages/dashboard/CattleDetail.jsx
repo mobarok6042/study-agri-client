@@ -13,6 +13,9 @@ import { amount, todayISO, tk } from "@/lib/format.js";
 
 const GROUP_LABEL = { fodder: "Fodder", ingredient: "Ingredient", concentrate: "Concentrated feed" };
 
+// Day keys come from the server as YYYY-MM-DD; show them in the local date format.
+const dayLabel = (key) => new Date(`${key}T00:00:00`).toLocaleDateString();
+
 // Details of one cattle: its ration, weight log, food cost to date and the day-by-day cost.
 export default function CattleDetail() {
   const { id } = useParams();
@@ -65,7 +68,7 @@ export default function CattleDetail() {
   }
   if (!data) return <p className="py-12 text-center text-sm text-muted-foreground">Loading...</p>;
 
-  const { animal, summary, ration, byFood, daily, weights, missingPrices } = data;
+  const { animal, summary, ration, byFood, periods, weights, missingPrices } = data;
   const isActive = animal.status === "active";
   const label = animal.type === "cow" ? "Cow" : "Goat";
   const sold = animal.status === "sold";
@@ -264,48 +267,69 @@ export default function CattleDetail() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg text-brand">Daily cost</CardTitle>
+          <CardTitle className="text-lg text-brand">Cost record</CardTitle>
           <CardDescription>
-            One row per day on feed, newest first. Food uses that day's weight, ration and prices; Tk{" "}
-            {summary.extraPerDay} extra is added every day.
+            Cost for each stretch of days on feed. A new row starts whenever the ration changes. Total till date starts
+            from the buying price and adds each row.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {daily.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+          <div className="fade-scroll max-h-105 overflow-auto">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="sticky top-0 border-b bg-card text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="py-2 pr-3 font-semibold">Period</th>
+                  <th className="py-2 pr-3 font-semibold">Ration</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Days</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Food</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Fodder</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Extra</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Cost</th>
+                  <th className="py-2 text-right font-semibold">Total till date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                <tr>
+                  <td className="py-2 pr-3">Bought {new Date(animal.buyingDate).toLocaleDateString()}</td>
+                  <td className="py-2 pr-3 text-muted-foreground">Buying price</td>
+                  <td className="py-2 pr-3 text-right">—</td>
+                  <td className="py-2 pr-3 text-right">—</td>
+                  <td className="py-2 pr-3 text-right">—</td>
+                  <td className="py-2 pr-3 text-right">—</td>
+                  <td className="py-2 pr-3 text-right">{tk(summary.buyingPrice)}</td>
+                  <td className="py-2 text-right">{tk(summary.buyingPrice)}</td>
+                </tr>
+                {periods.map((period) => (
+                  <tr key={period.from}>
+                    <td className="py-2 pr-3">
+                      {dayLabel(period.from)} – {period.to === todayISO() ? "today" : dayLabel(period.to)}
+                    </td>
+                    <td className="py-2 pr-3 text-muted-foreground">
+                      {period.ration.length > 0 ? period.ration.map((item) => item.name).join(", ") : "No ration"}
+                    </td>
+                    <td className="py-2 pr-3 text-right">{period.days}</td>
+                    <td className="py-2 pr-3 text-right">{tk(period.foodCost)}</td>
+                    <td className="py-2 pr-3 text-right">{tk(period.fodderCost)}</td>
+                    <td className="py-2 pr-3 text-right">{tk(period.extraCost)}</td>
+                    <td className="py-2 pr-3 text-right">{tk(period.cost)}</td>
+                    <td className="py-2 text-right font-semibold">{tk(period.totalTillDate)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t font-semibold">
+                  <td className="py-3 pr-3" colSpan={7}>
+                    Total cost till date
+                  </td>
+                  <td className="py-3 text-right text-brand">{tk(summary.totalCost)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          {periods.length === 0 && (
+            <p className="mt-3 text-sm text-muted-foreground">
               This animal has not started on feed yet (its buying date is in the future).
             </p>
-          ) : (
-            <div className="fade-scroll max-h-105 overflow-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="sticky top-0 border-b bg-card text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="py-2 pr-3 font-semibold">Date</th>
-                    <th className="py-2 pr-3 font-semibold">Weight</th>
-                    <th className="py-2 pr-3 font-semibold">Food kg</th>
-                    <th className="py-2 pr-3 font-semibold">Food cost</th>
-                    <th className="py-2 pr-3 font-semibold">Fodder cost</th>
-                    <th className="py-2 pr-3 font-semibold">Extra</th>
-                    <th className="py-2 pr-3 font-semibold">Daily total</th>
-                    <th className="py-2 font-semibold">Total so far</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {[...daily].reverse().map((day) => (
-                    <tr key={day.date}>
-                      <td className="py-2 pr-3">{new Date(`${day.date}T00:00:00`).toLocaleDateString()}</td>
-                      <td className="py-2 pr-3">{amount(day.weight)} kg</td>
-                      <td className="py-2 pr-3">{amount(day.feedKg)}</td>
-                      <td className="py-2 pr-3">{tk(day.feedCost)}</td>
-                      <td className="py-2 pr-3">{tk(day.fodderCost)}</td>
-                      <td className="py-2 pr-3">{tk(day.extra)}</td>
-                      <td className="py-2 pr-3">{tk(day.total)}</td>
-                      <td className="py-2">{tk(day.totalSoFar)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           )}
         </CardContent>
       </Card>
