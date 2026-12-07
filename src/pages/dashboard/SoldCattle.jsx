@@ -1,0 +1,143 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import StatTile from "@/components/StatTile.jsx";
+import { api } from "@/lib/api.js";
+import { tk } from "@/lib/format.js";
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+// Sold animals with buying price, total cost, farming duration and profit or loss.
+// Total cost and days come from the server's cost summary, which stops at the sale date.
+export default function SoldCattle() {
+  const { type } = useOutletContext();
+  const navigate = useNavigate();
+  const label = type === "cow" ? "cow" : "goat";
+  const [animals, setAnimals] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(
+    () =>
+      api(`/animals?type=${type}`)
+        .then((data) => setAnimals(data.animals))
+        .catch((err) => setError(err.message)),
+    [type]
+  );
+
+  useEffect(() => {
+    setLoading(true);
+    setError("");
+    load().finally(() => setLoading(false));
+  }, [load]);
+
+  const rows = useMemo(
+    () =>
+      animals
+        .filter((a) => a.status === "sold")
+        .map((a) => {
+          const buyingPrice = Number(a.buyingPrice) || 0;
+          const totalCost = Number(a.cost?.totalCost) || 0;
+          const sellingPrice = Number(a.price) || 0;
+          return {
+            animal: a,
+            buyingPrice,
+            totalCost,
+            days: a.cost?.daysOnFeed ?? 0,
+            sellingPrice,
+            profit: round2(sellingPrice - totalCost),
+          };
+        })
+        .sort((x, y) => new Date(y.animal.soldAt) - new Date(x.animal.soldAt)),
+    [animals]
+  );
+
+  const totals = rows.reduce(
+    (sum, r) => ({
+      selling: sum.selling + r.sellingPrice,
+      cost: sum.cost + r.totalCost,
+    }),
+    { selling: 0, cost: 0 }
+  );
+  const netProfit = round2(totals.selling - totals.cost);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-xl text-brand">Sold {label}s</CardTitle>
+        <CardDescription>
+          Profit or loss = selling price − total cost (buying price, food, fodder and daily extra).
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {loading ? (
+          <p className="text-sm text-muted-foreground">Loading...</p>
+        ) : rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No {label}s sold yet.</p>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-4 rounded-lg bg-muted p-4 text-sm sm:grid-cols-4">
+              <StatTile label="Sold" value={`${rows.length} ${rows.length === 1 ? label : `${label}s`}`} />
+              <StatTile label="Total selling price" value={tk(totals.selling)} />
+              <StatTile label="Total cost" value={tk(totals.cost)} />
+              <StatTile
+                label={netProfit >= 0 ? "Net profit" : "Net loss"}
+                value={tk(Math.abs(netProfit))}
+                strong
+              />
+            </div>
+
+            <div className="fade-scroll max-h-105 overflow-auto">
+              <table className="w-full min-w-225 text-left text-sm">
+                <thead className="sticky top-0 border-b bg-card text-xs uppercase text-muted-foreground">
+                  <tr>
+                    <th className="py-2 pr-3 font-semibold">Tag</th>
+                    <th className="py-2 pr-3 font-semibold">Sold on</th>
+                    <th className="py-2 pr-3 text-right font-semibold">Buying price</th>
+                    <th className="py-2 pr-3 text-right font-semibold">Total cost</th>
+                    <th className="py-2 pr-3 text-right font-semibold">Farming duration</th>
+                    <th className="py-2 pr-3 text-right font-semibold">Selling price</th>
+                    <th className="py-2 text-right font-semibold">Profit / loss</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {rows.map((r) => (
+                    <tr
+                      key={r.animal._id}
+                      className="cursor-pointer hover:bg-accent/60"
+                      onClick={() => navigate(`/dashboard/cattle/${r.animal._id}?type=${type}`)}
+                    >
+                      <td className="py-3 pr-3 font-semibold">{r.animal.tag}</td>
+                      <td className="py-3 pr-3">{new Date(r.animal.soldAt).toLocaleDateString()}</td>
+                      <td className="py-3 pr-3 text-right">{tk(r.buyingPrice)}</td>
+                      <td className="py-3 pr-3 text-right">{tk(r.totalCost)}</td>
+                      <td className="py-3 pr-3 text-right">
+                        {r.days} {r.days === 1 ? "day" : "days"}
+                      </td>
+                      <td className="py-3 pr-3 text-right">{tk(r.sellingPrice)}</td>
+                      <td
+                        className={`py-3 text-right font-semibold ${
+                          r.profit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"
+                        }`}
+                      >
+                        {r.profit >= 0 ? "Profit " : "Loss "}
+                        {tk(Math.abs(r.profit))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

@@ -9,6 +9,7 @@ import AddCattle from "@/pages/dashboard/AddCattle.jsx";
 import CattleList from "@/pages/dashboard/CattleList.jsx";
 import CattleDetail from "@/pages/dashboard/CattleDetail.jsx";
 import SellCattle from "@/pages/dashboard/SellCattle.jsx";
+import SoldCattle from "@/pages/dashboard/SoldCattle.jsx";
 import IngredientPrices from "@/pages/dashboard/IngredientPrices.jsx";
 import ConcentratedMeal from "@/pages/dashboard/ConcentratedMeal.jsx";
 
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="cattle-list" element={<CattleList />} />
           <Route path="cattle/:id" element={<CattleDetail />} />
           <Route path="sell-cattle" element={<SellCattle />} />
+          <Route path="sold-cattle" element={<SoldCattle />} />
           <Route path="ingredients" element={<IngredientPrices />} />
           <Route path="concentrate" element={<ConcentratedMeal />} />
         </Route>
