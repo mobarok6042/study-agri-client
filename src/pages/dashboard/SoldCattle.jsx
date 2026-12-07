@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import StatTile from "@/components/StatTile.jsx";
@@ -12,7 +12,6 @@ const round2 = (n) => Math.round(n * 100) / 100;
 // Total cost and days come from the server's cost summary, which stops at the sale date.
 export default function SoldCattle() {
   const { type } = useOutletContext();
-  const navigate = useNavigate();
   const label = type === "cow" ? "cow" : "goat";
   const [animals, setAnimals] = useState([]);
   const [error, setError] = useState("");
@@ -109,11 +108,7 @@ export default function SoldCattle() {
                 </thead>
                 <tbody className="divide-y">
                   {rows.map((r) => (
-                    <tr
-                      key={r.animal._id}
-                      className="cursor-pointer hover:bg-accent/60"
-                      onClick={() => navigate(`/dashboard/cattle/${r.animal._id}?type=${type}`)}
-                    >
+                    <tr key={r.animal._id}>
                       <td className="py-3 pr-3 font-semibold">{r.animal.tag}</td>
                       <td className="py-3 pr-3">{new Date(r.animal.soldAt).toLocaleDateString()}</td>
                       <td className="py-3 pr-3 text-right">{tk(r.buyingPrice)}</td>

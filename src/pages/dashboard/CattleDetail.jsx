@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useOutletContext, useParams } from "react-router-dom";
+import { Link, Navigate, useOutletContext, useParams } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,6 +73,9 @@ export default function CattleDetail() {
   const isActive = animal.status === "active";
   const label = animal.type === "cow" ? "Cow" : "Goat";
   const sold = animal.status === "sold";
+
+  // A sold cattle's record is closed. Visitors are sent to the sold cattle list instead of its page.
+  if (sold) return <Navigate to={`/dashboard/sold-cattle?type=${type}`} replace />;
 
   return (
     <div className="space-y-6">

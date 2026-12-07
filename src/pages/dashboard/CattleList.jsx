@@ -7,15 +7,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import CattlePhoto from "@/components/CattlePhoto.jsx";
 import ManageRationDialog from "@/components/ManageRationDialog.jsx";
 import { api } from "@/lib/api.js";
+import { downloadCattleYearPdf } from "@/lib/cattle-pdf.js";
 
 export default function CattleList() {
-  const { type } = useOutletContext();
+  const { type, farm } = useOutletContext();
   const navigate = useNavigate();
   const label = type === "cow" ? "cow" : "goat";
   const [animals, setAnimals] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [rationFor, setRationFor] = useState(null); // animal whose ration dialog is open
+  const [year, setYear] = useState(null); // year bought, chosen for the PDF
 
   const load = useCallback(
     () =>
@@ -35,6 +37,11 @@ export default function CattleList() {
   const sold = animals.filter((a) => a.status === "sold");
   const totalSales = sold.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
 
+  // Years that cattle were bought in, newest first. The PDF covers one of them.
+  const years = [...new Set(animals.map((a) => new Date(a.buyingDate).getFullYear()))].sort((x, y) => y - x);
+  const selectedYear = year ?? years[0] ?? new Date().getFullYear();
+  const yearAnimals = animals.filter((a) => new Date(a.buyingDate).getFullYear() === selectedYear);
+
   return (
     <Card>
       <CardHeader>
@@ -49,6 +56,37 @@ export default function CattleList() {
           <Alert variant="destructive" className="mb-4">
             <AlertDescription>{error}</AlertDescription>
           </Alert>
+        )}
+
+        {animals.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <label htmlFor="cattle-year" className="text-sm font-medium">
+                Year bought
+              </label>
+              <select
+                id="cattle-year"
+                value={selectedYear}
+                onChange={(e) => setYear(Number(e.target.value))}
+                className="block h-9 rounded-md border bg-transparent px-3 text-sm"
+              >
+                {years.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button
+              variant="outline"
+              disabled={yearAnimals.length === 0}
+              onClick={() =>
+                downloadCattleYearPdf({ farmName: farm?.farmName, type, year: selectedYear, animals: yearAnimals })
+              }
+            >
+              Download PDF ({yearAnimals.length})
+            </Button>
+          </div>
         )}
 
         {loading ? (
@@ -76,8 +114,10 @@ export default function CattleList() {
                 {animals.map((a) => (
                   <tr
                     key={a._id}
-                    className="cursor-pointer hover:bg-accent/60"
-                    onClick={() => navigate(`/dashboard/cattle/${a._id}?type=${type}`)}
+                    className={a.status === "active" ? "cursor-pointer hover:bg-accent/60" : undefined}
+                    onClick={
+                      a.status === "active" ? () => navigate(`/dashboard/cattle/${a._id}?type=${type}`) : undefined
+                    }
                   >
                     <td className="py-3 pr-4">
                       <CattlePhoto animal={a} onChanged={load} />
