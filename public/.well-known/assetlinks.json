@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.studyagri.app",
+      "sha256_cert_fingerprints": [
+        "A1:91:1A:C5:56:3C:AE:A3:41:82:60:12:B6:1C:86:45:CB:62:49:09:C0:F3:3C:4B:27:1E:E1:68:4B:C4:A1:9E"
+      ]
+    }
+  }
+]
