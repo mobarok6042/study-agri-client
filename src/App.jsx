@@ -4,6 +4,8 @@ import DashboardLayout from "@/components/DashboardLayout.jsx";
 import Home from "@/pages/Home.jsx";
 import SignIn from "@/pages/SignIn.jsx";
 import SignUp from "@/pages/SignUp.jsx";
+import ForgotPassword from "@/pages/ForgotPassword.jsx";
+import ResetPassword from "@/pages/ResetPassword.jsx";
 import FarmProfile from "@/pages/dashboard/FarmProfile.jsx";
 import AddCattle from "@/pages/dashboard/AddCattle.jsx";
 import CattleList from "@/pages/dashboard/CattleList.jsx";
@@ -20,6 +22,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<Navigate to="profile" replace />} />

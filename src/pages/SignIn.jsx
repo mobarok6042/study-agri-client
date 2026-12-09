@@ -92,6 +92,12 @@ export default function SignIn() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <Link to="/forgot-password" className="text-sm font-semibold text-primary hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
               <Input id="password" name="password" type="password" required value={form.password} onChange={handleChange} />
             </div>
             <Button type="submit" size="lg" className="w-full" disabled={loading}>
