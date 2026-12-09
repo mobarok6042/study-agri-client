@@ -1,5 +1,4 @@
 import { useState } from "react";
-import emailjs from "@emailjs/browser";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,12 +12,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID } from "@/lib/emailjs.js";
+import { api } from "@/lib/api.js";
 import { CONTACT } from "@/lib/contact-info.js";
 
 const initialForm = { name: "", email: "", type: "opinion", message: "" };
-
-const TYPE_LABELS = { opinion: "Opinion / Feedback", complaint: "Complaint" };
 
 function validate(values) {
   const errors = {};
@@ -52,32 +49,23 @@ export default function Contact() {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    if (!EMAILJS_PUBLIC_KEY) {
-      setSendError("The contact form is not set up yet. Please try again later.");
-      return;
-    }
-
-    const typeLabel = TYPE_LABELS[values.type];
     setSending(true);
     setSendError("");
     try {
-      // The "StudyAgri Contact" template uses {{name}}, {{email}} (also its Reply-To) and {{message}}.
-      // The message type has no field of its own there, so it leads the message text.
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
+      // The server emails the message to the owner's inbox, with the visitor's address as Reply-To.
+      await api("/contact", {
+        method: "POST",
+        body: {
           name: values.name.trim(),
           email: values.email.trim(),
-          message: `[${typeLabel}] ${values.message.trim()}`,
-          message_type: typeLabel,
+          type: values.type,
+          message: values.message.trim(),
         },
-        { publicKey: EMAILJS_PUBLIC_KEY }
-      );
+      });
       setSubmitted(true);
       setValues(initialForm);
     } catch (err) {
-      console.error("EmailJS send failed:", err);
+      console.error("Contact send failed:", err);
       setSendError("Your message could not be sent. Please try again in a moment.");
     } finally {
       setSending(false);

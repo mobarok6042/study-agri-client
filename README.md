@@ -8,7 +8,7 @@ This repository is the React front end. The API lives in [study-agri-server](htt
 
 **Public site**
 - Landing page with animal food guide, nutrition chart, mission and vision, and FAQ
-- Contact form for complaints and opinions, delivered to email through EmailJS
+- Contact form for complaints and opinions, delivered to email by the server through Brevo
 - Email/password and Google sign-in, with a sign-in prompt for signed-out visitors
 - Light and dark themes
 
@@ -29,7 +29,7 @@ This repository is the React front end. The API lives in [study-agri-server](htt
 | Routing | React Router 7 |
 | Styling | Tailwind CSS 4, shadcn/ui (Base UI), lucide-react icons |
 | Auth | Better Auth client |
-| Email | EmailJS (`@emailjs/browser`) |
+| Email | Brevo, sent by the server API |
 | Hosting | Vercel |
 
 ## Project structure
@@ -38,7 +38,7 @@ This repository is the React front end. The API lives in [study-agri-server](htt
 src/
 ├── components/        Landing page sections, navbar, footer, dashboard layout and dialogs
 │   └── ui/            shadcn/ui components
-├── lib/               API helper, auth client, EmailJS config, contact details, theme and formatting helpers
+├── lib/               API helper, auth client, contact details, theme and formatting helpers
 ├── pages/             Home, sign in, sign up
 │   └── dashboard/     Farm profile, cattle list and detail, ingredient prices, concentrated feed, sell cattle
 ├── App.jsx            Routes
@@ -71,15 +71,7 @@ The app opens at `http://localhost:5173`. The port is fixed so that the Google s
 
 ## Configuration
 
-The client has no required environment variables. The EmailJS service ID, template ID and public key are built in as defaults. Set these only to use a different EmailJS account:
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `VITE_EMAILJS_SERVICE_ID` | `service_860ybzq` | EmailJS service that sends the mail |
-| `VITE_EMAILJS_TEMPLATE_ID` | `template_7xvs1ln` | EmailJS template (its recipient is set in EmailJS) |
-| `VITE_EMAILJS_PUBLIC_KEY` | built-in public key | EmailJS public key |
-
-Vite reads these at build time. Put them in `.env.local` for local builds, or in the hosting dashboard for deploys. Keep `.env*` files out of git.
+The client has no required environment variables. Email (contact form and password reset) is sent by the server through Brevo, so no email keys belong in the client. Configure them in the server's `.env` (see the server README).
 
 Contact details shown on the site (email, phone, location) and the developer credit live in [`src/lib/contact-info.js`](src/lib/contact-info.js).
 
