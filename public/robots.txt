@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /dashboard
+Disallow: /reset-password
+
+Sitemap: https://studyagri.com/sitemap.xml
