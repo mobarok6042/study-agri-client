@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import CattlePhoto from "@/components/CattlePhoto.jsx";
 import ManageRationDialog from "@/components/ManageRationDialog.jsx";
 import StatTile from "@/components/StatTile.jsx";
@@ -17,6 +18,55 @@ const GROUP_LABEL = { fodder: "Fodder", ingredient: "Ingredient", concentrate: "
 const dayLabel = (key) => new Date(`${key}T00:00:00`).toLocaleDateString();
 
 // Details of one cattle: its ration, weight log, food cost to date and the day-by-day cost.
+// Changes this cattle's extra cost per day. The new value applies to every day on feed.
+function ExtraCostEditor({ animal, value, onSaved }) {
+  const [draft, setDraft] = useState(String(value));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => setDraft(String(value)), [value]);
+
+  async function save(e) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await api(`/animals/${animal._id}/extra`, { method: "PUT", body: { extraPerDay: draft } });
+      await onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const unchanged = draft === "" || draft === String(value);
+
+  return (
+    <form onSubmit={save} className="mt-4 flex flex-wrap items-end gap-3 rounded-lg border p-4">
+      <div className="space-y-2">
+        <Label htmlFor="extra-per-day">Extra cost per day (Tk)</Label>
+        <Input
+          id="extra-per-day"
+          type="number"
+          min="0"
+          step="0.01"
+          className="w-40"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+      </div>
+      <Button type="submit" disabled={saving || unchanged}>
+        {saving ? "Saving..." : "Save extra cost"}
+      </Button>
+      <p className="w-full text-xs text-muted-foreground">
+        Applies to every day on feed, so the cost above updates right away. Set 0 for no extra cost.
+      </p>
+      {error && <p className="w-full text-sm text-destructive">{error}</p>}
+    </form>
+  );
+}
+
 export default function CattleDetail() {
   const { id } = useParams();
   const { type } = useOutletContext();
@@ -120,7 +170,7 @@ export default function CattleDetail() {
             <StatTile label="Farming for" value={`${summary.daysOnFeed} ${summary.daysOnFeed === 1 ? "day" : "days"}`} />
             <StatTile label="Fodder per day" value={tk(summary.fodderPerDay)} />
             <StatTile label="Food per day" value={tk(summary.foodPerDay)} />
-            <StatTile label="Daily cost (food + fodder + Tk 50)" value={tk(summary.dailyCost)} />
+            <StatTile label="Daily cost (food + fodder + extra)" value={tk(summary.dailyCost)} />
             <StatTile label="Food cost to date" value={tk(summary.foodCost)} />
             <StatTile label="Fodder cost to date" value={tk(summary.fodderCost)} />
             <StatTile label="Extra cost to date" value={tk(summary.extraCost)} />
@@ -130,9 +180,10 @@ export default function CattleDetail() {
           </div>
           <p className="text-xs text-muted-foreground">
             Total cost = buying price + food cost to date + fodder cost to date + extra cost to date (Tk{" "}
-            {summary.extraPerDay} for every day on feed). Each day uses that day's weight, ration and ingredient prices.
-            A change applies from the day it is made.
+            {summary.extraPerDay} for every day on feed). Every day is costed at the current ingredient prices, so a price
+            change updates this cost. A ration change applies from the day it is made.
           </p>
+          {isActive && <ExtraCostEditor animal={animal} value={summary.extraPerDay} onSaved={load} />}
         </CardContent>
       </Card>
 
@@ -273,8 +324,8 @@ export default function CattleDetail() {
         <CardHeader>
           <CardTitle className="text-lg text-brand">Cost record</CardTitle>
           <CardDescription>
-            Cost for each stretch of days on feed. A new row starts whenever the ration changes. Total till date starts
-            from the buying price and adds each row.
+            Cost for each stretch of days on feed, at the current ingredient prices. A new row starts whenever the ration
+            changes. Total till date starts from the buying price and adds each row.
           </CardDescription>
         </CardHeader>
         <CardContent>

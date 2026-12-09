@@ -270,8 +270,8 @@ export default function ManageRationDialog({ animal, onClose, onSaved }) {
             )}
 
             <p className="text-xs text-muted-foreground">
-              Each change is saved right away and applies from today. Food per day = kg per 100 kg × weight ÷ 100 × the
-              price that day. Total cost = buying price + food so far + fodder so far + {tk(summary.extraPerDay)} a day
+              Each ration change is saved right away and applies from today. Food per day = kg per 100 kg × weight ÷ 100 ×
+              the current price. Total cost = buying price + food so far + fodder so far + {tk(summary.extraPerDay)} a day
               for every day on feed.
             </p>
           </div>

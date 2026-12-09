@@ -24,7 +24,7 @@ function todayIso() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-const emptyForm = { buyingDate: todayIso(), buyingPrice: "", weight: "", breed: "", age: "", notes: "" };
+const emptyForm = { buyingDate: todayIso(), buyingPrice: "", weight: "", extraPerDay: "50", breed: "", age: "", notes: "" };
 
 // Shows the ID the server will give, so the user can see it before saving.
 function previewId(type, buyingDate, animals) {
@@ -121,7 +121,7 @@ export default function AddCattle() {
               </Alert>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-2">
                 <Label htmlFor="buyingDate">Buying date</Label>
                 <Input id="buyingDate" name="buyingDate" type="date" value={form.buyingDate} onChange={handleChange} required />
@@ -133,6 +133,10 @@ export default function AddCattle() {
               <div className="space-y-2">
                 <Label htmlFor="weight">Live weight (kg)</Label>
                 <Input id="weight" name="weight" type="number" min="0" step="0.1" value={form.weight} onChange={handleChange} required />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="extraPerDay">Extra cost per day (Tk)</Label>
+                <Input id="extraPerDay" name="extraPerDay" type="number" min="0" step="0.01" value={form.extraPerDay} onChange={handleChange} required />
               </div>
             </div>
 
