@@ -161,6 +161,29 @@ body {
   background: var(--glass-strong);
 }
 
+/* Navbar: more see-through on phones (the Android app), the regular glass from 640px up. */
+:root {
+  --nav-glass: rgba(255, 255, 255, 0.3);
+}
+.dark {
+  --nav-glass: rgba(12, 38, 29, 0.35);
+}
+@media (min-width: 640px) {
+  :root {
+    --nav-glass: var(--glass-strong);
+  }
+  .dark {
+    --nav-glass: var(--glass-strong);
+  }
+}
+.nav-glass {
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  background: var(--nav-glass);
+}
+
 .text-brand {
   color: var(--brand);
 }

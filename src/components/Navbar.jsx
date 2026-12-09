@@ -41,10 +41,10 @@ export default function Navbar() {
   );
 
   return (
-    <header className="glass-strong sticky top-0 z-50 rounded-none border-x-0 border-t-0">
-      <div className="mx-auto flex h-20 w-[min(1140px,92%)] items-center justify-between">
+    <header className="nav-glass sticky top-0 z-50 rounded-none border-x-0 border-t-0">
+      <div className="mx-auto flex h-14 w-[min(1140px,92%)] items-center justify-between sm:h-20">
         <Link to="/" aria-label="Study Agri home" onClick={close}>
-          <img src="/agricon.png" alt="Study Agri logo" className="size-19 object-cover" />
+          <img src="/agricon.png" alt="Study Agri logo" className="size-11 object-cover sm:size-19" />
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
@@ -76,7 +76,7 @@ export default function Navbar() {
 
       <nav
         className={cn(
-          "glass-strong border-x-0 border-b-0 px-4 py-4 md:hidden",
+          "nav-glass border-x-0 border-b-0 px-4 py-4 md:hidden",
           open ? "flex flex-col gap-3" : "hidden"
         )}
         aria-label="Mobile navigation"
