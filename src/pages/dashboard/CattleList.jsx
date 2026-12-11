@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import CattlePhoto from "@/components/CattlePhoto.jsx";
@@ -33,9 +32,8 @@ export default function CattleList() {
     load().finally(() => setLoading(false));
   }, [load]);
 
+  // This list shows only active cattle. Sold cattle are on the Sold cattle page.
   const active = animals.filter((a) => a.status === "active");
-  const sold = animals.filter((a) => a.status === "sold");
-  const totalSales = sold.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
 
   // Years that cattle were bought in, newest first. The PDF covers one of them.
   const years = [...new Set(animals.map((a) => new Date(a.buyingDate).getFullYear()))].sort((x, y) => y - x);
@@ -47,8 +45,7 @@ export default function CattleList() {
       <CardHeader>
         <CardTitle className="text-xl text-brand">{label[0].toUpperCase() + label.slice(1)} list</CardTitle>
         <CardDescription>
-          {animals.length} total · {active.length} active · {sold.length} sold
-          {sold.length > 0 && ` · sales ${totalSales.toLocaleString()}`}
+          {active.length} active {label}{active.length === 1 ? "" : "s"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -93,6 +90,10 @@ export default function CattleList() {
           <p className="text-sm text-muted-foreground">Loading...</p>
         ) : animals.length === 0 ? (
           <p className="text-sm text-muted-foreground">No {label}s added yet. Use "Add {label}" in the menu.</p>
+        ) : active.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No active {label}s. Sold {label}s are listed on the Sold cattle page.
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -103,21 +104,17 @@ export default function CattleList() {
                   <th className="py-2 pr-4 font-semibold">Age</th>
                   <th className="py-2 pr-4 font-semibold">Weight</th>
                   <th className="py-2 pr-4 font-semibold">Added</th>
-                  <th className="py-2 pr-4 font-semibold">Status</th>
                   <th className="py-2 pr-4 font-semibold">Farming for</th>
-                  <th className="py-2 pr-4 font-semibold">Price</th>
                   <th className="py-2 pr-4 font-semibold">Total cost</th>
                   <th className="py-2 font-semibold">Ration</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {animals.map((a) => (
+                {active.map((a) => (
                   <tr
                     key={a._id}
-                    className={a.status === "active" ? "cursor-pointer hover:bg-accent/60" : undefined}
-                    onClick={
-                      a.status === "active" ? () => navigate(`/dashboard/cattle/${a._id}?type=${type}`) : undefined
-                    }
+                    className="cursor-pointer hover:bg-accent/60"
+                    onClick={() => navigate(`/dashboard/cattle/${a._id}?type=${type}`)}
                   >
                     <td className="py-3 pr-4">
                       <CattlePhoto animal={a} onChanged={load} />
@@ -127,34 +124,22 @@ export default function CattleList() {
                     <td className="py-3 pr-4">{`${a.cost?.currentWeight ?? a.weight} kg`}</td>
                     <td className="py-3 pr-4">{new Date(a.createdAt).toLocaleDateString()}</td>
                     <td className="py-3 pr-4">
-                      {a.status === "sold" ? (
-                        <Badge variant="outline">Sold</Badge>
-                      ) : (
-                        <Badge variant="secondary">Active</Badge>
-                      )}
-                    </td>
-                    <td className="py-3 pr-4">
                       {a.cost ? `${a.cost.daysOnFeed} ${a.cost.daysOnFeed === 1 ? "day" : "days"}` : "—"}
                     </td>
-                    <td className="py-3 pr-4">{a.status === "sold" ? a.price : "—"}</td>
                     <td className="py-3 pr-4">
                       {a.cost ? a.cost.totalCost.toLocaleString(undefined, { maximumFractionDigits: 2 }) : "—"}
                     </td>
                     <td className="py-3">
-                      {a.status === "active" ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={(e) => {
-                            e.stopPropagation(); // keep the row click (opening the cattle page) from firing
-                            setRationFor(a);
-                          }}
-                        >
-                          Manage ration
-                        </Button>
-                      ) : (
-                        "—"
-                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={(e) => {
+                          e.stopPropagation(); // keep the row click (opening the cattle page) from firing
+                          setRationFor(a);
+                        }}
+                      >
+                        Manage ration
+                      </Button>
                     </td>
                   </tr>
                 ))}
