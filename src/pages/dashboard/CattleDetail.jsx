@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import CattlePhoto from "@/components/CattlePhoto.jsx";
+import PhotoComparison from "@/components/PhotoComparison.jsx";
 import ManageRationDialog from "@/components/ManageRationDialog.jsx";
 import StatTile from "@/components/StatTile.jsx";
 import { api } from "@/lib/api.js";
@@ -186,6 +187,18 @@ export default function CattleDetail() {
           {isActive && <ExtraCostEditor animal={animal} value={summary.extraPerDay} onSaved={load} />}
         </CardContent>
       </Card>
+
+      {animal.photo && animal.previousPhoto?.url && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg text-brand">Before and after</CardTitle>
+            <CardDescription>The photo this cattle had before it was changed, next to the current one.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <PhotoComparison before={animal.previousPhoto} after={animal.photo} tag={animal.tag} />
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
