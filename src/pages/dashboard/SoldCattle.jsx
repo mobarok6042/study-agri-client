@@ -13,6 +13,17 @@ const round2 = (n) => Math.round(n * 100) / 100;
 const SORT_OPTIONS = {
   recent: "Recently sold",
   profitDesc: "Profit: highest to lowest",
+  profitAsc: "Profit: lowest to highest",
+  sellingDesc: "Selling price: highest to lowest",
+  sellingAsc: "Selling price: lowest to highest",
+};
+
+const COMPARE_BY = {
+  profitDesc: (x, y) => y.profit - x.profit,
+  profitAsc: (x, y) => x.profit - y.profit,
+  sellingDesc: (x, y) => y.sellingPrice - x.sellingPrice,
+  sellingAsc: (x, y) => x.sellingPrice - y.sellingPrice,
+  recent: (x, y) => new Date(y.animal.soldAt) - new Date(x.animal.soldAt),
 };
 
 // Sold animals with buying price, total cost, farming duration and profit or loss.
@@ -69,11 +80,7 @@ export default function SoldCattle() {
             profit: round2(sellingPrice - totalCost),
           };
         })
-        .sort((x, y) =>
-          sortBy === "profitDesc"
-            ? y.profit - x.profit
-            : new Date(y.animal.soldAt) - new Date(x.animal.soldAt)
-        ),
+        .sort(COMPARE_BY[sortBy]),
     [yearAnimals, sortBy]
   );
 
