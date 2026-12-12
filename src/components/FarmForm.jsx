@@ -100,7 +100,7 @@ export default function FarmForm({ onCreated }) {
             <ImagePicker
               id="dpImage"
               label="Farm DP (profile photo)"
-              hint="Square photo, up to 3 MB."
+              hint="Square photo. Large photos are optimized automatically."
               preview={dpImage}
               rounded
               onChange={(e) => handleFile(e, setDpImage)}
@@ -108,7 +108,7 @@ export default function FarmForm({ onCreated }) {
             <ImagePicker
               id="coverImage"
               label="Cover photo"
-              hint="Wide photo, up to 3 MB."
+              hint="Wide photo. Large photos are optimized automatically."
               preview={coverImage}
               onChange={(e) => handleFile(e, setCoverImage)}
             />
