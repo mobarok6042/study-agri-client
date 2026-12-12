@@ -1,21 +1,30 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import StatTile from "@/components/StatTile.jsx";
 import { api } from "@/lib/api.js";
+import { downloadCattleYearPdf } from "@/lib/cattle-pdf.js";
 import { tk } from "@/lib/format.js";
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
+const SORT_OPTIONS = {
+  recent: "Recently sold",
+  profitDesc: "Profit: highest to lowest",
+};
+
 // Sold animals with buying price, total cost, farming duration and profit or loss.
 // Total cost and days come from the server's cost summary, which stops at the sale date.
 export default function SoldCattle() {
-  const { type } = useOutletContext();
+  const { type, farm } = useOutletContext();
   const label = type === "cow" ? "cow" : "goat";
   const [animals, setAnimals] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [year, setYear] = useState(null); // year bought: filters the list and the PDF
+  const [sortBy, setSortBy] = useState("recent");
 
   const load = useCallback(
     () =>
@@ -31,9 +40,21 @@ export default function SoldCattle() {
     load().finally(() => setLoading(false));
   }, [load]);
 
+  // Years that cattle were bought in, newest first.
+  const years = useMemo(
+    () => [...new Set(animals.map((a) => new Date(a.buyingDate).getFullYear()))].sort((x, y) => y - x),
+    [animals]
+  );
+  const selectedYear = year ?? years[0] ?? new Date().getFullYear();
+  const yearAnimals = useMemo(
+    () => animals.filter((a) => new Date(a.buyingDate).getFullYear() === selectedYear),
+    [animals, selectedYear]
+  );
+  const anySold = animals.some((a) => a.status === "sold");
+
   const rows = useMemo(
     () =>
-      animals
+      yearAnimals
         .filter((a) => a.status === "sold")
         .map((a) => {
           const buyingPrice = Number(a.buyingPrice) || 0;
@@ -48,8 +69,12 @@ export default function SoldCattle() {
             profit: round2(sellingPrice - totalCost),
           };
         })
-        .sort((x, y) => new Date(y.animal.soldAt) - new Date(x.animal.soldAt)),
-    [animals]
+        .sort((x, y) =>
+          sortBy === "profitDesc"
+            ? y.profit - x.profit
+            : new Date(y.animal.soldAt) - new Date(x.animal.soldAt)
+        ),
+    [yearAnimals, sortBy]
   );
 
   const totals = rows.reduce(
@@ -76,10 +101,64 @@ export default function SoldCattle() {
           </Alert>
         )}
 
+        {animals.length > 0 && (
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="space-y-1">
+                <label htmlFor="sold-year" className="text-sm font-medium">
+                  Year bought
+                </label>
+                <select
+                  id="sold-year"
+                  value={selectedYear}
+                  onChange={(e) => setYear(Number(e.target.value))}
+                  className="block h-9 rounded-md border bg-transparent px-3 text-sm"
+                >
+                  {years.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="sold-sort" className="text-sm font-medium">
+                  Sort by
+                </label>
+                <select
+                  id="sold-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="block h-9 rounded-md border bg-transparent px-3 text-sm"
+                >
+                  {Object.entries(SORT_OPTIONS).map(([value, text]) => (
+                    <option key={value} value={value}>
+                      {text}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              disabled={yearAnimals.length === 0}
+              onClick={() =>
+                downloadCattleYearPdf({ farmName: farm?.farmName, type, year: selectedYear, animals: yearAnimals })
+              }
+            >
+              Download PDF ({yearAnimals.length})
+            </Button>
+          </div>
+        )}
+
         {loading ? (
           <p className="text-sm text-muted-foreground">Loading...</p>
-        ) : rows.length === 0 ? (
+        ) : !anySold ? (
           <p className="text-sm text-muted-foreground">No {label}s sold yet.</p>
+        ) : rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No {label}s bought in {selectedYear} have been sold.
+          </p>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-4 rounded-lg bg-muted p-4 text-sm sm:grid-cols-4">
