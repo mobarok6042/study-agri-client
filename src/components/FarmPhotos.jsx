@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Globe, Lock, Trash2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,8 +12,33 @@ import {
 import { Input } from "@/components/ui/input";
 import { api, readImage } from "@/lib/api.js";
 
+const VISIBILITY_OPTIONS = [
+  { value: "private", label: "Private · only me", Icon: Lock },
+  { value: "public", label: "Public · signed-in users", Icon: Globe },
+];
+
+// Segmented button used for the gallery tabs and the visibility choice.
+function Segment({ pressed, disabled, onClick, children }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition disabled:opacity-60 ${
+        pressed ? "bg-card text-brand shadow-sm" : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function FarmPhotos() {
+  const [tab, setTab] = useState("mine"); // "mine" = this farm's photos, "public" = public photos of all farms
   const [photos, setPhotos] = useState([]);
+  const [communityPhotos, setCommunityPhotos] = useState([]);
+  const [visibility, setVisibility] = useState("private"); // applied to the photos being uploaded
   const [progress, setProgress] = useState(null); // { done, total } while uploading
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
@@ -24,11 +49,24 @@ export default function FarmPhotos() {
     setPhotos(data.photos);
   }, []);
 
+  const loadCommunity = useCallback(async () => {
+    const data = await api("/community/photos");
+    setCommunityPhotos(data.photos);
+  }, []);
+
   useEffect(() => {
     load().catch((err) => setError(err.message));
   }, [load]);
 
-  const count = photos.length;
+  function switchTab(next) {
+    setTab(next);
+    setViewerIndex(null);
+    setError("");
+    if (next === "public") loadCommunity().catch((err) => setError(err.message));
+  }
+
+  const list = tab === "mine" ? photos : communityPhotos;
+  const count = list.length;
   const isOpen = viewerIndex !== null && count > 0;
 
   // Previous and next wrap around, so the buttons always work.
@@ -64,7 +102,7 @@ export default function FarmPhotos() {
       setProgress({ done: index, total: files.length });
       try {
         const image = await readImage(file);
-        await api("/photos", { method: "POST", body: { image } });
+        await api("/photos", { method: "POST", body: { image, visibility } });
       } catch (err) {
         lastError = err.message;
       }
@@ -93,14 +131,17 @@ export default function FarmPhotos() {
     }
   }
 
-  const current = isOpen ? photos[viewerIndex] : null;
+  const current = isOpen ? list[viewerIndex] : null;
+  const mine = tab === "mine";
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-xl text-brand">Farm photo gallery</CardTitle>
         <CardDescription>
-          Add as many photos as you like. Choose several files at once, up to 3 MB each. Click a photo to view it.
+          {mine
+            ? "Add as many photos as you like. Private photos are only visible to you; public photos are visible to every signed-in user."
+            : "Public photos from farms on Study Agri. Only signed-in users can see them."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -110,28 +151,56 @@ export default function FarmPhotos() {
           </Alert>
         )}
 
-        <div className="flex flex-wrap items-center gap-4">
-          <Input
-            type="file"
-            accept="image/*"
-            multiple
-            className="max-w-sm"
-            aria-label="Choose photos to add"
-            disabled={progress !== null}
-            onChange={handleFiles}
-          />
-          {progress && (
-            <span className="text-sm text-muted-foreground">
-              Uploading {Math.min(progress.done + 1, progress.total)} of {progress.total}...
-            </span>
-          )}
+        <div className="inline-flex rounded-lg bg-muted p-1" role="group" aria-label="Gallery">
+          <Segment pressed={mine} onClick={() => switchTab("mine")}>
+            My gallery ({photos.length})
+          </Segment>
+          <Segment pressed={!mine} onClick={() => switchTab("public")}>
+            <Globe className="size-4" aria-hidden="true" /> Public gallery
+          </Segment>
         </div>
 
+        {mine && (
+          <div className="flex flex-col gap-4">
+            <div className="inline-flex flex-wrap gap-1 rounded-lg border p-1" role="group" aria-label="Who can see the photos you add">
+              {VISIBILITY_OPTIONS.map(({ value, label, Icon }) => (
+                <Segment
+                  key={value}
+                  pressed={visibility === value}
+                  disabled={progress !== null}
+                  onClick={() => setVisibility(value)}
+                >
+                  <Icon className="size-4" aria-hidden="true" /> {label}
+                </Segment>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <Input
+                type="file"
+                accept="image/*"
+                multiple
+                className="max-w-sm"
+                aria-label="Choose photos to add"
+                disabled={progress !== null}
+                onChange={handleFiles}
+              />
+              {progress && (
+                <span className="text-sm text-muted-foreground">
+                  Uploading {Math.min(progress.done + 1, progress.total)} of {progress.total}...
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
         {count === 0 ? (
-          <p className="text-sm text-muted-foreground">No photos yet. Add your first photo above.</p>
+          <p className="text-sm text-muted-foreground">
+            {mine ? "No photos yet. Add your first photo above." : "No public photos yet."}
+          </p>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {photos.map((photo, index) => (
+            {list.map((photo, index) => (
               <li key={photo._id} className="group relative overflow-hidden rounded-lg border bg-accent">
                 <button
                   type="button"
@@ -141,16 +210,33 @@ export default function FarmPhotos() {
                 >
                   <img src={photo.url} alt={`Farm photo ${index + 1}`} className="aspect-square w-full object-cover" loading="lazy" />
                 </button>
-                <Button
-                  size="icon-sm"
-                  variant="destructive"
-                  className="absolute right-2 top-2 opacity-90"
-                  aria-label="Delete photo"
-                  disabled={busyId === photo._id}
-                  onClick={() => remove(photo, index)}
-                >
-                  <Trash2 />
-                </Button>
+                <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
+                  {mine ? (
+                    photo.visibility === "public" ? (
+                      <>
+                        <Globe className="size-3" aria-hidden="true" /> Public
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="size-3" aria-hidden="true" /> Private
+                      </>
+                    )
+                  ) : (
+                    <>{photo.mine ? "Your farm" : photo.farmName}</>
+                  )}
+                </span>
+                {mine && (
+                  <Button
+                    size="icon-sm"
+                    variant="destructive"
+                    className="absolute right-2 top-2 opacity-90"
+                    aria-label="Delete photo"
+                    disabled={busyId === photo._id}
+                    onClick={() => remove(photo, index)}
+                  >
+                    <Trash2 />
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
@@ -199,6 +285,7 @@ export default function FarmPhotos() {
               <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                 <span>
                   {viewerIndex + 1} / {count}
+                  {!mine && ` · ${current.mine ? "Your farm" : current.farmName}`}
                 </span>
                 <div className="flex gap-2">
                   <a
@@ -209,14 +296,16 @@ export default function FarmPhotos() {
                   >
                     <ExternalLink className="size-4" /> Open original
                   </a>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    disabled={busyId === current._id}
-                    onClick={() => remove(current, viewerIndex)}
-                  >
-                    <Trash2 /> Delete
-                  </Button>
+                  {mine && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      disabled={busyId === current._id}
+                      onClick={() => remove(current, viewerIndex)}
+                    >
+                      <Trash2 /> Delete
+                    </Button>
+                  )}
                 </div>
               </div>
             </>
