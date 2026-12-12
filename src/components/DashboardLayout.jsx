@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, NavLink, Outlet, useNavigate, useSearchParams } from "react-router-dom";
-import { BadgeDollarSign, Coins, FlaskConical, House, List, Plus, Receipt } from "lucide-react";
+import { BadgeDollarSign, Coins, FlaskConical, House, Info, List, Plus, Receipt } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import FarmForm from "@/components/FarmForm.jsx";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 const menu = [
   { path: "profile", label: "Farm profile", icon: House },
+  { path: "farm-details", label: "Farm details", icon: Info },
   { path: "add-cattle", label: "Add cattle", icon: Plus },
   { path: "cattle-list", label: "Cattle list", icon: List },
   { path: "sell-cattle", label: "Sell cattle", icon: BadgeDollarSign },
