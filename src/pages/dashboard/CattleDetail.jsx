@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import CattlePhoto from "@/components/CattlePhoto.jsx";
 import PhotoComparison from "@/components/PhotoComparison.jsx";
+import CattleNotes from "@/components/CattleNotes.jsx";
 import ManageRationDialog from "@/components/ManageRationDialog.jsx";
 import StatTile from "@/components/StatTile.jsx";
 import { api } from "@/lib/api.js";
@@ -199,6 +200,8 @@ export default function CattleDetail() {
           </CardContent>
         </Card>
       )}
+
+      <CattleNotes animalId={animal._id} />
 
       <Card>
         <CardHeader>
