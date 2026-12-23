@@ -1,12 +1,12 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import PhotoSourceButtons from "@/components/PhotoSourceButtons.jsx";
 import { api, readImage } from "@/lib/api.js";
 
 // One cattle's photo with add / change / remove.
 // size "sm" is a compact row thumbnail for the list; "lg" is the detail page version.
 export default function CattlePhoto({ animal, onChanged, size = "sm" }) {
-  const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const large = size === "lg";
@@ -41,7 +41,6 @@ export default function CattlePhoto({ animal, onChanged, size = "sm" }) {
     }
   }
 
-  const button = animal.photo ? "Change photo" : "Add photo";
 
   return (
     // Clicks here must not open the row's cattle page.
@@ -60,11 +59,13 @@ export default function CattlePhoto({ animal, onChanged, size = "sm" }) {
       </div>
 
       <div className="flex flex-col items-start gap-2">
-        <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => inputRef.current?.click()}>
-            {busy ? "Uploading..." : button}
-          </Button>
+          <PhotoSourceButtons
+            onChange={handleFile}
+            disabled={busy}
+            cameraLabel={busy ? "Uploading..." : animal.photo ? "Retake photo" : "Take photo"}
+            galleryLabel={busy ? "Uploading..." : animal.photo ? "Change photo" : "Gallery"}
+          />
           {large && animal.photo && (
             <Button size="sm" variant="ghost" disabled={busy} onClick={removePhoto}>
               Remove

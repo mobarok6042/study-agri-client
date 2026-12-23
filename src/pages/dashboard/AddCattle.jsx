@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import PhotoSourceButtons from "@/components/PhotoSourceButtons.jsx";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -178,7 +179,7 @@ export default function AddCattle() {
                     <span className="px-2 text-center text-xs text-muted-foreground">No photo</span>
                   )}
                 </div>
-                <Input id="cattlePhoto" type="file" accept="image/*" onChange={handlePhoto} />
+                <PhotoSourceButtons onChange={handlePhoto} />
               </div>
             </div>
 

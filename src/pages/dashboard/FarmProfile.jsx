@@ -1,17 +1,14 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { Camera } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import PhotoSourceButtons from "@/components/PhotoSourceButtons.jsx";
 import { api, readImage } from "@/lib/api.js";
 
 export default function FarmProfile() {
   const { farm, refreshFarm } = useOutletContext();
   const [busy, setBusy] = useState(""); // "dpImage" or "coverImage" while one is uploading
   const [error, setError] = useState("");
-  const dpInput = useRef(null);
-  const coverInput = useRef(null);
 
   const initials = farm.farmName
     .split(" ")
@@ -44,23 +41,16 @@ export default function FarmProfile() {
         {farm.coverImage && (
           <img src={farm.coverImage} alt="" className="absolute inset-0 size-full object-cover" />
         )}
-        <input
-          ref={coverInput}
-          type="file"
-          accept="image/*"
-          className="hidden"
+        <PhotoSourceButtons
+          variant="secondary"
+          size="sm"
+          disabled={busy !== ""}
+          className="absolute right-3 bottom-3"
+          buttonClassName="bg-white/85 backdrop-blur hover:bg-white"
+          cameraLabel={busy === "coverImage" ? "Uploading..." : "Take photo"}
+          galleryLabel={busy === "coverImage" ? "Uploading..." : "Change cover"}
           onChange={(e) => changePhoto("coverImage", e)}
         />
-        <Button
-          size="sm"
-          variant="secondary"
-          className="absolute right-3 bottom-3 gap-2 bg-white/85 backdrop-blur hover:bg-white"
-          disabled={busy !== ""}
-          onClick={() => coverInput.current?.click()}
-        >
-          <Camera className="size-4" aria-hidden="true" />
-          {busy === "coverImage" ? "Uploading..." : "Change cover photo"}
-        </Button>
       </div>
 
       <CardContent className="space-y-6 pb-6">
@@ -72,35 +62,22 @@ export default function FarmProfile() {
 
         {/* The profile picture overlaps the bottom of the cover; the name sits fully below it. */}
         <div className="-mt-16 flex flex-col gap-4 sm:flex-row sm:items-end">
-          <div className="relative size-32 shrink-0">
-            <div className="flex size-full items-center justify-center overflow-hidden rounded-full border-4 border-white bg-accent shadow-lg">
-              {farm.dpImage ? (
-                <img src={farm.dpImage} alt={`${farm.farmName} profile`} className="size-full object-cover" />
-              ) : (
-                <span className="text-3xl font-bold text-primary">{initials}</span>
-              )}
-            </div>
-            <input
-              ref={dpInput}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => changePhoto("dpImage", e)}
-            />
-            <button
-              type="button"
-              aria-label="Change profile picture"
-              disabled={busy !== ""}
-              onClick={() => dpInput.current?.click()}
-              className="absolute right-1 bottom-1 flex size-9 items-center justify-center rounded-full border bg-white text-brand shadow-md transition hover:scale-105 disabled:opacity-60"
-            >
-              <Camera className="size-4" aria-hidden="true" />
-            </button>
+          <div className="flex size-32 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-accent shadow-lg">
+            {farm.dpImage ? (
+              <img src={farm.dpImage} alt={`${farm.farmName} profile`} className="size-full object-cover" />
+            ) : (
+              <span className="text-3xl font-bold text-primary">{initials}</span>
+            )}
           </div>
-          <div className="pb-1">
+          <div className="space-y-2 pb-1">
             <h2 className="text-3xl font-bold text-brand">{farm.farmName}</h2>
             <p className="text-muted-foreground">Owner: {farm.ownerName}</p>
-            {busy === "dpImage" && <p className="text-xs text-muted-foreground">Uploading profile picture...</p>}
+            <PhotoSourceButtons
+              disabled={busy !== ""}
+              cameraLabel={busy === "dpImage" ? "Uploading..." : "Take profile photo"}
+              galleryLabel={busy === "dpImage" ? "Uploading..." : "Change profile photo"}
+              onChange={(e) => changePhoto("dpImage", e)}
+            />
           </div>
         </div>
 

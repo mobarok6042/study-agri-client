@@ -9,7 +9,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import PhotoSourceButtons from "@/components/PhotoSourceButtons.jsx";
 import { api, readImage } from "@/lib/api.js";
 
 const VISIBILITY_OPTIONS = [
@@ -176,13 +176,11 @@ export default function FarmPhotos() {
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
-              <Input
-                type="file"
-                accept="image/*"
+              <PhotoSourceButtons
                 multiple
-                className="max-w-sm"
-                aria-label="Choose photos to add"
                 disabled={progress !== null}
+                cameraLabel="Take photo"
+                galleryLabel="Choose photos"
                 onChange={handleFiles}
               />
               {progress && (

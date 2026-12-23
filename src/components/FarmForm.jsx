@@ -3,6 +3,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import PhotoSourceButtons from "@/components/PhotoSourceButtons.jsx";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { api, readImage } from "@/lib/api.js";
@@ -26,7 +27,7 @@ function ImagePicker({ id, label, hint, preview, onChange, rounded = false }) {
           <span className="px-2 text-center text-xs text-muted-foreground">No photo</span>
         )}
       </div>
-      <Input id={id} type="file" accept="image/*" onChange={onChange} />
+      <PhotoSourceButtons onChange={onChange} />
       <p className="text-xs text-muted-foreground">{hint}</p>
     </div>
   );
