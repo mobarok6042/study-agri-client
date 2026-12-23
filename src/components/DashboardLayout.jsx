@@ -20,6 +20,50 @@ const menu = [
   { path: "concentrate", label: "Make concentrated meal", icon: FlaskConical },
 ];
 
+// The four most-used sections, for the bottom tab bar in the installed app. "More" opens the full menu.
+const appTabs = [
+  { path: "profile", label: "Farm", icon: House },
+  { path: "cattle-list", label: "Cattle", icon: List },
+  { path: "add-cattle", label: "Add", icon: Plus },
+  { path: "sold-cattle", label: "Sold", icon: Receipt },
+];
+
+// Bottom tab bar, like a native app. Shown only when the site runs installed (see index.css).
+function AppTabBar({ type, onMore }) {
+  return (
+    <nav aria-label="App sections" className="app-tabbar glass-strong fixed inset-x-0 bottom-0 z-40 border-t">
+      <div className="grid grid-cols-5">
+        {appTabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <NavLink
+              key={tab.path}
+              to={`/dashboard/${tab.path}?type=${type}`}
+              className={({ isActive }) =>
+                cn(
+                  "flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium",
+                  isActive ? "text-primary" : "text-muted-foreground"
+                )
+              }
+            >
+              <Icon className="size-5" aria-hidden="true" />
+              {tab.label}
+            </NavLink>
+          );
+        })}
+        <button
+          type="button"
+          onClick={onMore}
+          className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground"
+        >
+          <Menu className="size-5" aria-hidden="true" />
+          More
+        </button>
+      </div>
+    </nav>
+  );
+}
+
 // Live date and time for the dashboard banner. Its own component, so only it re-renders each tick.
 function DateTimeBanner() {
   const [now, setNow] = useState(() => new Date());
@@ -93,7 +137,7 @@ export default function DashboardLayout() {
   const setType = (value) => navigate(`/dashboard/cattle-list?type=${value}`);
 
   return (
-    <div className="mx-auto grid w-[min(1200px,94%)] gap-6 py-10 md:grid-cols-[250px_1fr]">
+    <div className="app-content mx-auto grid w-[min(1200px,94%)] gap-6 py-10 md:grid-cols-[250px_1fr]">
       <div className="glass flex items-center justify-between gap-3 rounded-xl p-3 md:hidden">
         <p className="truncate px-1 text-sm font-semibold text-brand">{farm.farmName}</p>
         <button
@@ -164,6 +208,14 @@ export default function DashboardLayout() {
 
         <FarmPhotos />
       </div>
+
+      <AppTabBar
+        type={type}
+        onMore={() => {
+          setMenuOpen(true);
+          document.getElementById("dashboard-menu")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+      />
     </div>
   );
 }

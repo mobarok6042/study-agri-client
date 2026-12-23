@@ -221,3 +221,39 @@ html {
     transition: none;
   }
 }
+
+/* App look: only when the site runs installed (the Android app is standalone).
+   The website in a normal browser is unchanged. */
+.app-tabbar {
+  display: none;
+}
+
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+  body {
+    padding-top: env(safe-area-inset-top);
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  /* Leave room above the bottom tab bar so content is not hidden behind it. */
+  .app-content {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  .app-tabbar {
+    display: block;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Phones only: the bottom tab bar is for narrow screens; wide screens keep the sidebar. */
+@media (min-width: 768px) {
+  .app-tabbar {
+    display: none;
+  }
+}
