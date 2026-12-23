@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, NavLink, Outlet, useNavigate, useSearchParams } from "react-router-dom";
-import { BadgeDollarSign, Coins, FlaskConical, House, Info, List, Plus, Receipt } from "lucide-react";
+import { BadgeDollarSign, Coins, FlaskConical, House, Info, List, Menu, Plus, Receipt, X } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import FarmForm from "@/components/FarmForm.jsx";
@@ -48,6 +48,7 @@ export default function DashboardLayout() {
 
   const [farm, setFarm] = useState(undefined); // undefined = still loading, null = no farm yet
   const [loadError, setLoadError] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false); // phone only: the menu is hidden until the three-line button opens it
 
   const loadFarm = useCallback(async () => {
     const data = await api("/farm");
@@ -93,7 +94,24 @@ export default function DashboardLayout() {
 
   return (
     <div className="mx-auto grid w-[min(1200px,94%)] gap-6 py-10 md:grid-cols-[250px_1fr]">
-      <aside className="glass h-fit rounded-xl p-4 md:sticky md:top-24">
+      <div className="glass flex items-center justify-between gap-3 rounded-xl p-3 md:hidden">
+        <p className="truncate px-1 text-sm font-semibold text-brand">{farm.farmName}</p>
+        <button
+          type="button"
+          aria-label={menuOpen ? "Close dashboard menu" : "Open dashboard menu"}
+          aria-expanded={menuOpen}
+          aria-controls="dashboard-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border bg-background/60 text-brand"
+        >
+          {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+        </button>
+      </div>
+
+      <aside
+        id="dashboard-menu"
+        className={cn("glass h-fit rounded-xl p-4 md:sticky md:top-24", menuOpen ? "block" : "hidden md:block")}
+      >
         <p className="px-3 pb-3 text-sm font-semibold text-brand">{farm.farmName}</p>
         <nav className="flex flex-col gap-1" aria-label="Farm dashboard">
           {menu.map((item) => {
@@ -102,6 +120,7 @@ export default function DashboardLayout() {
               <NavLink
                 key={item.path}
                 to={`/dashboard/${item.path}?type=${type}`}
+                onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
                   cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
