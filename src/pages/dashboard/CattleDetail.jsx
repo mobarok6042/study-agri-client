@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import CattlePhoto from "@/components/CattlePhoto.jsx";
 import PhotoComparison from "@/components/PhotoComparison.jsx";
 import CattleNotes from "@/components/CattleNotes.jsx";
+import SectionNav from "@/components/SectionNav.jsx";
 import ManageRationDialog from "@/components/ManageRationDialog.jsx";
 import StatTile from "@/components/StatTile.jsx";
 import { api } from "@/lib/api.js";
@@ -129,6 +130,16 @@ export default function CattleDetail() {
   // A sold cattle's record is closed. Visitors are sent to the sold cattle list instead of its page.
   if (sold) return <Navigate to={`/dashboard/sold-cattle?type=${type}`} replace />;
 
+  // Sections shown in the sub navigation. Each id matches a section below.
+  const sections = [
+    { id: "details", label: "Cattle details" },
+    ...(animal.photo && animal.previousPhoto?.url ? [{ id: "before-after", label: "Before and after" }] : []),
+    { id: "notes", label: "Daily notes" },
+    { id: "ration", label: "Current ration" },
+    { id: "feed-and-weights", label: "Food and weight" },
+    { id: "cost-record", label: "Cost record" },
+  ];
+
   return (
     <div className="space-y-6">
       {backLink}
@@ -139,7 +150,9 @@ export default function CattleDetail() {
         </Alert>
       )}
 
-      <Card>
+      <SectionNav items={sections} />
+
+      <Card id="details" className="scroll-mt-44">
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
           <div>
             <CardTitle className="text-xl text-brand">
@@ -190,7 +203,7 @@ export default function CattleDetail() {
       </Card>
 
       {animal.photo && animal.previousPhoto?.url && (
-        <Card>
+        <Card id="before-after" className="scroll-mt-44">
           <CardHeader>
             <CardTitle className="text-lg text-brand">Before and after</CardTitle>
             <CardDescription>The photo this cattle had before it was changed, next to the current one.</CardDescription>
@@ -201,9 +214,11 @@ export default function CattleDetail() {
         </Card>
       )}
 
-      <CattleNotes animalId={animal._id} />
+      <div id="notes" className="scroll-mt-44">
+        <CattleNotes animalId={animal._id} />
+      </div>
 
-      <Card>
+      <Card id="ration" className="scroll-mt-44">
         <CardHeader>
           <CardTitle className="text-lg text-brand">Current ration</CardTitle>
           <CardDescription>
@@ -252,7 +267,7 @@ export default function CattleDetail() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div id="feed-and-weights" className="grid scroll-mt-44 gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg text-brand">Food cost by item</CardTitle>
@@ -336,7 +351,7 @@ export default function CattleDetail() {
         </Card>
       </div>
 
-      <Card>
+      <Card id="cost-record" className="scroll-mt-44">
         <CardHeader>
           <CardTitle className="text-lg text-brand">Cost record</CardTitle>
           <CardDescription>
