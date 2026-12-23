@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
+import { Camera } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import CattlePhoto from "@/components/CattlePhoto.jsx";
 import ManageRationDialog from "@/components/ManageRationDialog.jsx";
 import { api } from "@/lib/api.js";
+
+// The first few words of a description, for the phone list. Adds "…" when there is more.
+const firstWords = (text, count = 4) => {
+  const words = (text || "").trim().split(/\s+/).filter(Boolean);
+  return words.slice(0, count).join(" ") + (words.length > count ? "…" : "");
+};
 
 export default function CattleList() {
   const { type } = useOutletContext();
@@ -57,7 +64,43 @@ export default function CattleList() {
             No active {label}s. Sold {label}s are listed on the Sold cattle page.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Phones: one card per cattle, so nothing runs past the screen width. */}
+            <ul className="space-y-3 md:hidden">
+              {active.map((a) => (
+                <li
+                  key={a._id}
+                  onClick={() => navigate(`/dashboard/cattle/${a._id}?type=${type}`)}
+                  className="glass flex cursor-pointer items-center gap-3 rounded-xl border p-3"
+                >
+                  <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-accent">
+                    {a.photo ? (
+                      <img src={a.photo} alt={`Cattle ${a.tag}`} className="size-full object-cover" loading="lazy" />
+                    ) : (
+                      <Camera className="size-5 text-muted-foreground" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-brand">{a.tag}</p>
+                    <p className="truncate text-sm text-muted-foreground">{firstWords(a.notes) || "No description"}</p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="shrink-0"
+                    onClick={(e) => {
+                      e.stopPropagation(); // the card click (opening the cattle page) must not fire
+                      setRationFor(a);
+                    }}
+                  >
+                    Ration
+                  </Button>
+                </li>
+              ))}
+            </ul>
+
+            {/* Larger screens: the full table. */}
+            <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b text-xs uppercase text-muted-foreground">
                 <tr>
@@ -107,7 +150,8 @@ export default function CattleList() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
 
         {rationFor && <ManageRationDialog animal={rationFor} onClose={() => setRationFor(null)} />}
