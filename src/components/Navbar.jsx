@@ -1,9 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import ThemeToggle from "@/components/ThemeToggle.jsx";
 import { authClient } from "@/lib/auth-client.js";
 import { cn } from "@/lib/utils";
+
+// The Android app file, served from the site's public folder.
+const APP_DOWNLOAD_URL = "/StudyAgri.apk";
+
+// Inside the installed app there is nothing to download, so the button is hidden there.
+const isInstalledApp =
+  typeof window !== "undefined" && window.matchMedia?.("(display-mode: standalone)").matches;
 
 // Section links use "/#id" so they work from any page.
 const sectionLinks = [
@@ -40,6 +48,17 @@ export default function Navbar() {
     </Link>
   );
 
+  const downloadButton = isInstalledApp ? null : (
+    <a
+      href={APP_DOWNLOAD_URL}
+      download
+      className={buttonVariants({ variant: "secondary", size: "sm" })}
+    >
+      <Download data-icon="inline-start" />
+      Download app
+    </a>
+  );
+
   return (
     <header className="nav-glass sticky top-0 z-50 rounded-none border-x-0 border-t-0">
       <div className="mx-auto flex h-14 w-[min(1140px,92%)] items-center justify-between sm:h-20">
@@ -59,19 +78,24 @@ export default function Navbar() {
           >
             Contact
           </a>
+          {downloadButton}
+          <ThemeToggle />
           {authLink}
         </nav>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          aria-label="Toggle menu"
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? <X /> : <Menu />}
-        </Button>
+        <div className="flex items-center gap-2 md:hidden">
+          {downloadButton}
+          <ThemeToggle />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Toggle menu"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? <X /> : <Menu />}
+          </Button>
+        </div>
       </div>
 
       <nav

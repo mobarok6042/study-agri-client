@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar.jsx";
 import Footer from "@/components/Footer.jsx";
+import BackToTop from "@/components/BackToTop.jsx";
 
 // Main address of the site. Both studyagri.com and www.studyagri.com serve the app,
 // so every page tells search engines which address is the real one.
@@ -23,6 +24,8 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      {/* The dashboard's phone tab bar sits in the same corner, so the button is left off there. */}
+      {!pathname.startsWith("/dashboard") && <BackToTop />}
     </div>
   );
 }
