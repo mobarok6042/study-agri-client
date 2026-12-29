@@ -61,7 +61,7 @@ export default function FarmProfile() {
         )}
 
         {/* The profile picture overlaps the bottom of the cover; the name sits fully below it. */}
-        <div className="-mt-16 flex flex-col gap-4 sm:flex-row sm:items-end">
+        <div className="relative z-10 -mt-16 flex flex-col gap-4 sm:flex-row sm:items-end">
           <div className="flex size-32 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-accent shadow-lg">
             {farm.dpImage ? (
               <img src={farm.dpImage} alt={`${farm.farmName} profile`} className="size-full object-cover" />
