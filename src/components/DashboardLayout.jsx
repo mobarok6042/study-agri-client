@@ -2,22 +2,37 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate, NavLink, Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { BadgeDollarSign, Coins, FlaskConical, House, Info, List, Menu, Plus, Receipt, X } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import FarmForm from "@/components/FarmForm.jsx";
 import FarmPhotos from "@/components/FarmPhotos.jsx";
 import { api } from "@/lib/api.js";
 import { authClient, SIGN_IN_REQUIRED_MESSAGE } from "@/lib/auth-client.js";
 import { cn } from "@/lib/utils";
 
-const menu = [
-  { path: "profile", label: "Farm profile", icon: House },
-  { path: "farm-details", label: "Farm details", icon: Info },
-  { path: "add-cattle", label: "Add cattle", icon: Plus },
-  { path: "cattle-list", label: "Cattle list", icon: List },
-  { path: "sell-cattle", label: "Sell cattle", icon: BadgeDollarSign },
-  { path: "sold-cattle", label: "Sold cattle", icon: Receipt },
-  { path: "ingredients", label: "Update food ingredient price", icon: Coins },
-  { path: "concentrate", label: "Make concentrated meal", icon: FlaskConical },
+// Sidebar sections. Each item goes to one dashboard page.
+const menuGroups = [
+  {
+    title: "Farm",
+    items: [
+      { path: "profile", label: "Farm profile", icon: House },
+      { path: "farm-details", label: "Farm details", icon: Info },
+    ],
+  },
+  {
+    title: "Cattle",
+    items: [
+      { path: "add-cattle", label: "Add cattle", icon: Plus },
+      { path: "cattle-list", label: "Cattle list", icon: List },
+      { path: "sell-cattle", label: "Sell cattle", icon: BadgeDollarSign },
+      { path: "sold-cattle", label: "Sold cattle", icon: Receipt },
+    ],
+  },
+  {
+    title: "Feed",
+    items: [
+      { path: "ingredients", label: "Food ingredient prices", icon: Coins },
+      { path: "concentrate", label: "Concentrated meal", icon: FlaskConical },
+    ],
+  },
 ];
 
 // The four most-used sections, for the bottom tab bar in the installed app. "More" opens the full menu.
@@ -64,7 +79,7 @@ function AppTabBar({ type, onMore }) {
   );
 }
 
-// Live date and time for the dashboard banner. Its own component, so only it re-renders each tick.
+// Live date and time for the top bar. Its own component, so only it re-renders each tick.
 function DateTimeBanner() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -75,13 +90,22 @@ function DateTimeBanner() {
   return (
     <time
       dateTime={now.toISOString()}
-      className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-foreground tabular-nums"
+      className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-foreground tabular-nums"
     >
+      <span className="size-1.5 rounded-full bg-[#36a269]" aria-hidden="true" />
       {now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
       {" · "}
       {now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
     </time>
   );
+}
+
+// "Good morning" / "Good afternoon" / "Good evening", by the hour on the device.
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
 }
 
 export default function DashboardLayout() {
@@ -136,9 +160,16 @@ export default function DashboardLayout() {
   // Cow or goat opens the cattle list for that animal type.
   const setType = (value) => navigate(`/dashboard/cattle-list?type=${value}`);
 
+  const initials = farm.farmName
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
   return (
-    <div className="app-content mx-auto grid w-[min(1200px,94%)] gap-6 py-10 md:grid-cols-[250px_1fr]">
-      <div className="glass flex items-center justify-between gap-3 rounded-xl p-3 md:hidden">
+    <div className="app-content mx-auto grid w-[min(1200px,94%)] gap-6 py-8 md:grid-cols-[260px_1fr]">
+      <div className="glass flex items-center justify-between gap-3 rounded-2xl p-3 md:hidden">
         <p className="truncate px-1 text-sm font-semibold text-brand">{farm.farmName}</p>
         <button
           type="button"
@@ -146,7 +177,7 @@ export default function DashboardLayout() {
           aria-expanded={menuOpen}
           aria-controls="dashboard-menu"
           onClick={() => setMenuOpen((open) => !open)}
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border bg-background/60 text-brand"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border bg-background/60 text-brand"
         >
           {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
@@ -154,53 +185,82 @@ export default function DashboardLayout() {
 
       <aside
         id="dashboard-menu"
-        className={cn("glass h-fit rounded-xl p-4 md:sticky md:top-24", menuOpen ? "block" : "hidden md:block")}
+        className={cn("glass h-fit rounded-2xl p-3 md:sticky md:top-24", menuOpen ? "block" : "hidden md:block")}
       >
-        <p className="px-3 pb-3 text-sm font-semibold text-brand">{farm.farmName}</p>
-        <nav className="flex flex-col gap-1" aria-label="Farm dashboard">
-          {menu.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={`/dashboard/${item.path}?type=${type}`}
-                onClick={() => setMenuOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                    isActive ? "bg-primary text-primary-foreground" : "hover:bg-accent"
-                  )
-                }
-              >
-                <Icon className="size-4 shrink-0" />
-                {item.label}
-              </NavLink>
-            );
-          })}
+        {/* Farm card: the farm's identity at the top of the menu. */}
+        <div className="mb-4 flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#36a269] to-[#0f3d2e] p-3 text-white shadow-md">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-base font-bold">
+            {initials}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{farm.farmName}</p>
+            <p className="truncate text-xs text-white/75">{farm.location}</p>
+          </div>
+        </div>
+
+        <nav className="space-y-4" aria-label="Farm dashboard">
+          {menuGroups.map((group) => (
+            <div key={group.title}>
+              <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {group.title}
+              </p>
+              <div className="flex flex-col gap-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.path}
+                      to={`/dashboard/${item.path}?type=${type}`}
+                      onClick={() => setMenuOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          "group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                          isActive
+                            ? "bg-primary text-primary-foreground shadow-sm"
+                            : "text-foreground/80 hover:bg-accent hover:text-foreground"
+                        )
+                      }
+                    >
+                      <Icon className="size-4 shrink-0" />
+                      {item.label}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
       </aside>
 
       <div className="min-w-0 space-y-6">
-        <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-xl p-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <DateTimeBanner />
-            <span className="px-2 text-sm font-medium text-muted-foreground">Showing</span>
+        {/* Top bar: greeting, date and time, and the cow / goat switch. */}
+        <div className="glass flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
+          <div className="min-w-0">
+            <p className="text-sm text-muted-foreground">{greeting()}, {farm.ownerName}</p>
+            <div className="mt-1">
+              <DateTimeBanner />
+            </div>
           </div>
-          <div className="flex gap-2" role="group" aria-label="Choose animal type">
-            <Button
-              variant={type === "cow" ? "default" : "outline"}
-              aria-pressed={type === "cow"}
-              onClick={() => setType("cow")}
-            >
-              🐄 Cow
-            </Button>
-            <Button
-              variant={type === "goat" ? "default" : "outline"}
-              aria-pressed={type === "goat"}
-              onClick={() => setType("goat")}
-            >
-              🐐 Goat
-            </Button>
+          <div className="inline-flex rounded-full bg-muted p-1" role="group" aria-label="Choose animal type">
+            {[
+              { value: "cow", label: "🐄 Cows" },
+              { value: "goat", label: "🐐 Goats" },
+            ].map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={type === option.value}
+                onClick={() => setType(option.value)}
+                className={cn(
+                  "rounded-full px-4 py-1.5 text-sm font-semibold transition",
+                  type === option.value
+                    ? "bg-card text-brand shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
         </div>
 
