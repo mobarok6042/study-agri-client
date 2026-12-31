@@ -9,6 +9,8 @@ import {
 } from "@/lib/auth-client.js";
 import { api } from "@/lib/api.js";
 import { cn } from "@/lib/utils";
+import SplitText from "@/components/fx/SplitText.jsx";
+import BlurText from "@/components/fx/BlurText.jsx";
 
 const bigButton = cn(buttonVariants({ size: "lg" }), "h-14 px-10 text-lg shadow-xl");
 
@@ -99,12 +101,29 @@ export default function Hero() {
           Animal Nutrition Study
         </Badge>
         <h1 className="mt-5 text-4xl font-extrabold leading-tight md:text-6xl">
-          Healthy Animals Start with <span className="text-[#f5b335]">Smart Feed</span>
+          <SplitText
+            text="Healthy Animals Start with"
+            tag="span"
+            splitType="words"
+            delay={70}
+            duration={0.9}
+            className="block"
+          />
+          <SplitText
+            text="Smart Feed"
+            tag="span"
+            splitType="chars"
+            delay={35}
+            duration={0.8}
+            className="block text-[#f5b335]"
+          />
         </h1>
-        <p className="mt-5 max-w-2xl text-lg opacity-90">
-          Explore how the right food, balanced nutrients, and good feeding practices help
-          livestock and poultry grow strong, stay productive, and support sustainable farming.
-        </p>
+        <BlurText
+          text="Explore how the right food, balanced nutrients, and good feeding practices help livestock and poultry grow strong, stay productive, and support sustainable farming."
+          animateBy="words"
+          delay={60}
+          className="mt-5 max-w-2xl justify-center text-lg opacity-90"
+        />
 
         <div className="my-12">
           <CallToAction />

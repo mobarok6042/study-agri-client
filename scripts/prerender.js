@@ -11,6 +11,9 @@ const SITE_ORIGIN = "https://studyagri.com";
 // Minimal browser globals for modules that read them when imported (auth client, theme).
 const memory = new Map();
 globalThis.window ??= globalThis; // Node already has atob, btoa, fetch, etc. on its global object.
+// Animation libraries (gsap, motion) attach listeners to window when they load; there is nothing to listen to here.
+globalThis.addEventListener ??= () => {};
+globalThis.removeEventListener ??= () => {};
 globalThis.location ??= { origin: SITE_ORIGIN, href: `${SITE_ORIGIN}/`, pathname: "/" };
 globalThis.localStorage ??= {
   getItem: (k) => (memory.has(k) ? memory.get(k) : null),
